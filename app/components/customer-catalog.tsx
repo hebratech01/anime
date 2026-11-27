@@ -46,6 +46,7 @@ export default async function CustomerCatalog({ id, displayName, query, page }: 
         : !items.length ? <p role="status">{current > 1 ? "There are no more results." : search ? "No matching results." : catalogConfig.empty}</p> : null}
       <ul className="sr-list">{items.map(entry => <li key={entry.id} className="sr-list-item">
         <div><strong>{entry.title}</strong><small>{entry.label}{entry.price !== undefined ? " · " + pesos.format(entry.price/100) : ""}</small></div>
+        {access?.state === "active" ? <Link prefetch={false} href={`/watch/${entry.id}`}>Watch episode</Link> : null}
       </li>)}</ul>
       <p className="sr-note">{catalogConfig.action}</p>
       {data && (current > 1 || canAdvance) ? <nav className="sr-pages" aria-label="Catalog pages">

@@ -1,0 +1,9 @@
+# Episode viewing
+
+Subscribers open an available episode from the catalog. The web release requires a verified paid period, active account, approved catalog entry, matching Vercel country, web rights and media clearance, and a private MP4. Multiple active periods deny playback. The service creates one grant per visit and rechecks access for media requests and during long responses. Signed object URLs stay server-side.
+
+The publishing operator uploads an approved immutable media version to the private anime-licensed-media bucket and binds its object path, exact catalog listing, approved duration, cleared countries, platform clearance and service evidence in anime_playback.media. Use distinct paths for distinct media versions. Populate this record only from actual rights, quality and release evidence. No media was seeded.
+
+A browser playing acknowledgment and an independent server byte-delivery observation produce one started attempt per authorization. Metadata fetches alone produce zero starts. The service-only anime_record_watch_interval RPC accepts independently verified player or media delivery intervals. Each sequence binds an exact media range, rate, delivery reference, observation time and confirmed ending. Conflicting retries fail. HTML video position alone supplies insufficient evidence for this adapter. The built-in MP4 player captures starts only.
+
+The department viewing report groups by the Manila start cohort, title, season and episode. It recomputes distinct viewers at each requested level, counts at most one confirmed ending per attempt, and unions overlapping intervals before summing content seconds. Figures cover retained local evidence. The hourly retention task removes grants and linked activity after 90 days. Long-term monthly releases and HQ transfer require separately reconciled and authorized batches.

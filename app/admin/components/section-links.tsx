@@ -28,6 +28,7 @@ export default function SectionLinks({ homeLabel }: { homeLabel: string }) {
       <Link href="/admin" aria-current={path === "/admin" ? "page" : undefined}>{homeLabel}</Link>
       <Link href="/admin/accounts" aria-current={within(path, "/admin/accounts") ? "page" : undefined}>Account Access</Link>
       <Link href="/admin/subscriptions" aria-current={within(path, "/admin/subscriptions") ? "page" : undefined}>Subscription activity</Link>
+      <Link href="/admin/viewing" aria-current={within(path, "/admin/viewing") ? "page" : undefined}>Episode viewing</Link>
       <Link href={supplierViews[0].href} aria-current={activeSupplierView(path) ? "page" : undefined}>Suppliers</Link>
     </>
   );
