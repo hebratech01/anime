@@ -27,8 +27,7 @@ export default function SectionLinks({ homeLabel }: { homeLabel: string }) {
     <>
       <Link href="/admin" aria-current={path === "/admin" ? "page" : undefined}>{homeLabel}</Link>
       <Link href="/admin/accounts" aria-current={within(path, "/admin/accounts") ? "page" : undefined}>Account Access</Link>
-      <Link href="/admin/subscriptions" aria-current={within(path, "/admin/subscriptions") ? "page" : undefined}>Subscription activity</Link>
-      <Link href="/admin/viewing" aria-current={within(path, "/admin/viewing") ? "page" : undefined}>Episode viewing</Link>
+      <Link href="/admin/viewing" aria-current={["/admin/viewing","/admin/subscriptions"].includes(path) ? "location" : undefined}>Analytics</Link>
       <Link href={supplierViews[0].href} aria-current={activeSupplierView(path) ? "page" : undefined}>Suppliers</Link>
     </>
   );
@@ -45,4 +44,13 @@ export function SupplierTabs() {
       ))}
     </nav>
   );
+}
+
+export function AnalyticsTabs() {
+  const path = usePathname();
+  if (!["/admin/viewing","/admin/subscriptions"].includes(path)) return null;
+  return <nav className={styles.tabs} data-dept={departmentId} aria-label="Analytics sections">
+    <Link href="/admin/viewing" aria-current={path === "/admin/viewing" ? "page" : undefined}>Episode viewing</Link>
+    <Link href="/admin/subscriptions" aria-current={path === "/admin/subscriptions" ? "page" : undefined}>Subscriptions</Link>
+  </nav>;
 }

@@ -23,18 +23,11 @@ export default async function CustomerCatalog({ id, displayName, query, page }: 
   const pageHref = (pageNumber: number) => "/portal?" + new URLSearchParams({ q: search, page: String(pageNumber) });
   const access = data?.access;
 
-  return <main className="sr-shell sp-panel" data-dept={departmentId}>
+  return <main className="sr-shell sp-panel an-viewer" data-dept={departmentId}>
     <header className="sr-top">
       <div><p className="sr-kicker">{departmentName}</p><h1>{catalogConfig.title}</h1><p>{displayName}</p></div>
       <form action={signOut}><button className="sp-signout" type="submit">Sign out</button></form>
     </header>
-    {catalogConfig.config ? <section className="sr-card" aria-labelledby="plan">
-      <h2 id="plan">Prepaid access</h2>
-      <p>₱200 for 30 days. Renew manually after an active period ends.</p>
-      {access?.state === "active" && access.endsAt ? <p>Active until {manila.format(new Date(access.endsAt))} PHT.</p>
-        : access?.state === "inactive" ? <p>No active subscription.</p> : <p>Subscription status is unavailable.</p>}
-      <p className="sr-note">Paid checkout isn’t available yet.</p>
-    </section> : null}
     <section className="sr-card" aria-labelledby="browse">
       <h2 id="browse">{catalogConfig.label}</h2>
       <Form action="/portal" className="sr-filter">
@@ -55,5 +48,12 @@ export default async function CustomerCatalog({ id, displayName, query, page }: 
         {canAdvance ? <Link href={pageHref(current + 1)}>Next</Link> : null}
       </nav> : null}
     </section>
+    {catalogConfig.config ? <section className="sr-card" aria-labelledby="plan">
+      <h2 id="plan">Prepaid access</h2>
+      <p>₱200 for 30 days. Renew manually after an active period ends.</p>
+      {access?.state === "active" && access.endsAt ? <p>Active until {manila.format(new Date(access.endsAt))} PHT.</p>
+        : access?.state === "inactive" ? <p>No active subscription.</p> : <p>Subscription status is unavailable.</p>}
+      <p className="sr-note">Paid checkout isn’t available yet.</p>
+    </section> : null}
   </main>;
 }
