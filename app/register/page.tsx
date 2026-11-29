@@ -1,3 +1,4 @@
+import SubmitButton from "@/app/components/feedback/submit-button";
 import AuthCard from "@/app/components/auth-card";
 import Link from "next/link";
 import {register} from "@/app/actions/auth";
@@ -14,7 +15,7 @@ export default async function SubscribeRegistration({searchParams}:{searchParams
     <label htmlFor="an-name">Your display name<input id="an-name" name="display_name" autoComplete="name" minLength={2} maxLength={80} required/></label>
     <label htmlFor="an-email">Email address<input id="an-email" name="email" type="email" autoComplete="email" maxLength={254} required/></label>
     <NewPasswordFields/>
-    <button type="submit">Create subscriber account</button>
+    <SubmitButton pendingLabel="Creating subscriber account…">Create subscriber account</SubmitButton>
    </form>
    <p>Prepaid access is purchased separately.</p>
    <Link href="/login">Already have an account? Sign in</Link>
