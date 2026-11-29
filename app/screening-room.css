@@ -66,3 +66,8 @@ body { background:var(--cinema-bg); color:var(--cinema-ink); font-family:system-
   .an-task-grid {grid-template-columns:1fr;}
   .an-console .sr-filter {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));}
 }
+@media(max-width:480px){
+  .an-app-top {flex-wrap:wrap;gap:.65rem;}
+  .an-user {flex:1 1 100%;justify-content:space-between;min-width:0;}
+  .an-user>div {text-align:left;max-width:calc(100% - 6rem);}
+}

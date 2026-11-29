@@ -1,39 +1,85 @@
 import { requireAdmin } from "@/lib/auth/authorization";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { Matrix, ReportHeader, formatPeriod, reportHref, type Axis } from "../components/reports/report";
+import { ReportForm, ReportLink } from "../components/reports/navigation";
 
-type Row = {period:string;title_name:string;title_id:string;season_number:number|null;episode_number:number|null;starts:number;completions:number;viewers:number;content_seconds:number};
-export default async function Viewing({ searchParams }: {searchParams:Promise<Record<string,string|undefined>>}) {
+const route="/admin/viewing";
+const measures={
+  starts:["Playback starts","What gets played?"],
+  viewers:["Distinct viewers","Which titles reach viewers?"],
+  completions:["Confirmed endings","What gets finished?"],
+  content_seconds:["Verified content seconds","How much content is viewed?"],
+} as const;
+type Metric=keyof typeof measures;
+type Row=Record<Metric,number>&{period:string;title_name:string;title_id:string;season_number:number|null;episode_number:number|null};
+type Client=NonNullable<ReturnType<typeof createAdminClient>>;
+const manila=new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"Asia/Manila"});
+
+async function readRows(client:Client,from:string,to:string,title:string,level:string,by:string) {
+  const rows:Row[]=[];
+  for(let offset=0;;offset+=500) {
+    const {data,error}=await client.rpc("anime_viewing_report",{p_from:from,p_to:to,p_title:title||null,p_level:level,p_date_level:by})
+      .order("period").order("title_id").order("season_number").order("episode_number").range(offset,offset+499);
+    if(error) throw new Error("Viewing report unavailable");
+    rows.push(...data as Row[]);
+    if(data.length<500)return rows;
+  }
+}
+
+export default async function Viewing({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}) {
   await requireAdmin();
-  const q=await searchParams;
-  const format=(at:Date)=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Manila",year:"numeric",month:"2-digit",day:"2-digit"}).format(at);
-  const today=format(new Date());
-  const earliest=format(new Date(Date.now()-89*86400000));
-  const valid=(value:string|undefined)=>value && /^\d{4}-\d{2}-\d{2}$/.test(value) && value>=earliest && value<=today;
-  const from=valid(q.from)? q.from! : earliest;
-  const to=valid(q.to) ? q.to! : today;
-  const level=["title","season","episode"].includes(q.level??"")?q.level!:"title";
-  const by=["month","quarter","year"].includes(q.by??"")?q.by!:"month";
-  const title=q.title?.slice(0,160)||null;
+  const q=await searchParams, today=manila.format(new Date()), earliest=manila.format(new Date(Date.now()-89*86400000));
+  const valid=(v:string|undefined)=>v && /^\d{4}-\d{2}-\d{2}$/.test(v) && v>=earliest && v<=today && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0,10)===v;
+  const from=valid(q.from)?q.from!:earliest,to=valid(q.to)?q.to!:today;
+  const title=typeof q.title==="string"?q.title.slice(0,160):"";
+  const level=q.level==="season"||q.level==="episode"?q.level:"title";
+  const by=q.by==="quarter"||q.by==="year"?q.by:"month";
+  const season=level==="episode"&&title&&/^\d{1,9}$/.test(q.season??"")?q.season!:"";
+  const metric:Metric=Object.hasOwn(measures,q.measure??"")?q.measure as Metric:"starts";
+  const pivot=q.layout==="columns";
+  const state={from,to,title,level,season,by,measure:metric,layout:pivot?"columns":"rows"};
+  const href=(changes:Record<string,string>)=>reportHref(route,state,changes);
   const client=createAdminClient();
-  const [report,choices]=await Promise.all([
-    client?.rpc("anime_viewing_report",{p_from:from,p_to:to,p_title:title,p_level:level,p_date_level:by}),
-    client?.rpc("anime_viewing_report",{p_from:earliest,p_to:today,p_level:"title",p_date_level:"year"})
-  ]);
-  const rows:Row[]=report?.data ?? [];
-  const titles=new Map<string,string>((choices?.data??[]).map((r:Row)=>[r.title_id,r.title_name]));
-  const dateLabel=(r:Row)=>by==="year"?r.period.slice(0,4):by==="month"?r.period.slice(0,7):r.period.slice(0,4)+" Q"+Math.ceil(Number(r.period.slice(5,7))/3);
-  return <main className="an-console"><h1>Episode viewing</h1><p>Explore locally retained playback starts and verified content coverage over the past 90 days.</p>
-    <form className="sr-filter">
-      <label>From<input name="from" type="date" min={earliest} max={today} defaultValue={from}/></label>
-      <label>Through<input name="to" type="date" min={earliest} max={today} defaultValue={to}/></label>
-      <label>Title<select name="title" defaultValue={title??""}><option value="">All titles</option>{Array.from(titles,([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
-      <label>Content level<select name="level" defaultValue={level}>{["title","season","episode"].map(l=><option key={l}>{l}</option>)}</select></label>
-      <label>Period<select name="by" defaultValue={by}>{["year","quarter","month"].map(l=><option key={l}>{l}</option>)}</select></label>
-      <button>Update report</button>
-    </form>
-    {from>to?<p>Choose an end date on or after the start date.</p>:!report||report.error?<p>Viewing data is unavailable.</p>:rows.length===0?<p>No playback starts recorded for this selection.</p>:
-    <div style={{overflowX:"auto"}}><table><caption>Verified viewing activity</caption><thead><tr>{["Period","Content","Starts","Distinct viewers","Confirmed endings","Verified content seconds"].map(h=><th scope="col" key={h}>{h}</th>)}</tr></thead>
-      <tbody>{rows.map(r=><tr key={JSON.stringify([r.period,r.title_id,r.season_number,r.episode_number])}><td>{dateLabel(r)}</td><th scope="row">{r.title_name}{r.season_number!==null && " · Season "+r.season_number}{r.episode_number!==null && " · Episode "+r.episode_number}</th><td>{r.starts}</td><td>{r.viewers}</td><td>{r.completions}</td><td>{r.content_seconds}</td></tr>)}</tbody></table></div>}
-    <p>Endings and content seconds count verified progress evidence. Repeated seconds within one attempt count once.</p>
-  </main>;
+  if(!client)throw new Error("Viewing report unavailable");
+  const [all, choices]=await Promise.all([from<=to?readRows(client,from,to,title,level,by):Promise.resolve([]),readRows(client,earliest,today,"","title","year")]);
+  const rows=all.filter(r=>!season||r.season_number===Number(season));
+  const titles=new Map(choices.map(r=>[r.title_id,r.title_name]));
+  const contents=new Map<string,Axis>(), periods=new Set<string>(), cells=new Map<string,Map<string,number>>();
+  for(const r of rows) {
+    const id=JSON.stringify([r.title_id,r.season_number,r.episode_number]);
+    const label=r.title_name+(r.season_number===null?"":" · Season "+r.season_number)+(r.episode_number===null?"":" · Episode "+r.episode_number);
+    contents.set(id,{id,label,href:level==="episode"?undefined:href({title:r.title_id,level:level==="title"?"season":"episode",season:r.season_number===null?"":String(r.season_number)})});
+    periods.add(r.period);
+    if(!cells.has(id))cells.set(id,new Map());
+    cells.get(id)!.set(r.period,r[metric]);
+  }
+  const timeAxes=[...periods].sort().map(id=>{
+    const next=new Date(id+"T00:00:00Z");next.setUTCMonth(next.getUTCMonth()+(by==="year"?12:3));next.setUTCDate(0);
+    const end=next.toISOString().slice(0,10);
+    return {id,label:formatPeriod(id,by),href:by==="month"?undefined:href({by:by==="year"?"quarter":"month",from:id>from?id:from,to:end<to?end:to})};
+  });
+  return <main className="film-report"><ReportHeader title="Episode viewing" scope="Verified playback · Locally retained activity · Manila calendar">
+    {(Object.keys(measures) as Metric[]).map(k=><ReportLink key={k} active={k===metric} href={href({measure:k})}>{measures[k][1]}</ReportLink>)}
+  </ReportHeader><section className="film-results"><h2>{measures[metric][0]}</h2><p>{title?titles.get(title)??"Selected title":"All titles"} · {from} through {to} · By {level} and {by}</p>
+    {from>to?<p role="alert">Choose an end date on or after the start date.</p>:!rows.length?<p role="status">No eligible playback starts recorded for this selection.</p>:
+      <Matrix caption={measures[metric][0]+" by "+level+" and "+by} rows={[...contents.values()]} columns={timeAxes} pivot={pivot}
+        rowName="Content" columnName="Period" value={(content,time)=>cells.get(content)?.get(time)?.toLocaleString("en-PH")??"No observation"}/>}
+    <nav className="film-tools" aria-label="Explore viewing">
+      <ReportLink href={href({from:manila.format(new Date(Date.now()-29*86400000)),to:today})}>Last 30 days</ReportLink>
+      <ReportLink href={href({from:earliest,to:today})}>Full retained window</ReportLink>
+      {level!=="title"&&<ReportLink href={href({level:level==="episode"?"season":"title",season:""})}>Roll up to {level==="episode"?"seasons":"titles"}</ReportLink>}
+      {level!=="episode"&&<ReportLink href={href({level:level==="title"?"season":"episode",season:""})}>Drill into {level==="title"?"seasons":"episodes"}</ReportLink>}
+      {by!=="year"&&<ReportLink href={href({by:by==="month"?"quarter":"year"})}>Group by {by==="month"?"quarter":"year"}</ReportLink>}
+      {by!=="month"&&<ReportLink href={href({by:by==="year"?"quarter":"month"})}>Group by {by==="year"?"quarter":"month"}</ReportLink>}
+      <ReportLink href={href({layout:pivot?"rows":"columns"})}>Swap axes</ReportLink>
+      {title&&<ReportLink href={href({title:"",season:"",level:"title"})}>Compare all titles</ReportLink>}
+    </nav></section>
+    <details className="film-options" open={from>to||undefined}><summary>Filter titles and dates</summary>
+      <ReportForm action={route}><input type="hidden" name="measure" value={metric}/><input type="hidden" name="layout" value={state.layout}/>
+        <label>From<input type="date" name="from" min={earliest} max={today} defaultValue={from} required/></label>
+        <label>Through<input type="date" name="to" min={earliest} max={today} defaultValue={to} required/></label>
+        <label>Title<select name="title" defaultValue={title}><option value="">All titles</option>{[...titles].map(([key,name])=><option value={key} key={key}>{name}</option>)}</select></label>
+        <label>Content level<select name="level" defaultValue={level}>{["title","season","episode"].map(l=><option key={l}>{l}</option>)}</select></label>
+        <label>Time level<select name="by" defaultValue={by}>{["year","quarter","month"].map(l=><option key={l}>{l}</option>)}</select></label>
+      </ReportForm></details><p className="film-note">{metric==="viewers"?"Accounts are counted once within each displayed content and time group.":metric==="content_seconds"?"Repeated positions within a playback attempt count once. This measure uses verified content position intervals.":metric==="completions"?"A verified ending counts once in the attempt’s start period.":"Each eligible playback attempt counts once in its start period."}</p></main>;
 }

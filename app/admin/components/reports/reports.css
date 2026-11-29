@@ -1,0 +1,25 @@
+.film-report { max-width:85rem;margin:auto;color:#fcf4eb;min-width:0; }
+.film-heading {display:grid;gap:1.5rem;background:linear-gradient(95deg,#201b1af7 10%,#222127e8 55%,#27282caa),url('/screening-room.webp') center 45%/cover;border:1px solid #51463e;border-radius:.85rem;padding:clamp(1.3rem,3.8vw,3.25rem);}
+.film-heading h1 {font-size:clamp(2.1rem,5vw,4rem);font-weight:760;line-height:1.04;letter-spacing:-.055em;margin:0 0 .55rem;}
+.film-heading p,.film-report p {color:#d0c6bd;line-height:1.55;}
+.film-questions,.film-tools {display:flex;flex-wrap:wrap;gap:.65rem;}
+.film-questions a,.film-tools a,.film-filters button,.film-report-error button {padding:.65rem .85rem;border:1px solid #736357;border-radius:.45rem;background:#232124;color:#fff4e7;font-weight:650;line-height:1.3;}
+.film-questions [aria-current],.film-filters button {background:#ffb78c;color:#2a1710;}
+.film-results,.film-options {margin-top:1rem;background:#1b1d20;border:1px solid #44444b;border-radius:.75rem;padding:clamp(1rem,2.2vw,2rem);min-width:0;}
+.film-results h2,.film-options summary {font-weight:700;font-size:1.25rem;}
+.film-results>p {margin:.75rem 0 1rem;}
+.film-options summary {cursor:pointer;}
+.film-filters {display:flex;gap:1rem;flex-wrap:wrap;align-items:end;margin-top:1.15rem;}
+.film-filters label {display:grid;gap:.4rem;color:#e2d7cf;font-size:.9rem;min-width:0;}
+.film-filters :is(input,select) {border:1px solid #66636a;background:#121418;color:#fff4eb;border-radius:.4rem;padding:.65rem;min-height:44px;max-width:100%;}
+.film-table {overflow:auto;margin:1rem 0;max-height:65vh;border:1px solid #464348;border-radius:.45rem;}
+.film-table table {width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;}
+.film-table caption {padding:.8rem;text-align:left;color:#d7c9bc;}
+.film-table :is(td,th) {padding:.7rem .9rem;text-align:right;white-space:nowrap;border-bottom:1px solid #37373b;}
+.film-table th {background:#262629;}
+.film-table thead th {position:sticky;top:0;}
+.film-table th:first-child {text-align:left;}
+.film-table th a {text-decoration:underline;text-underline-offset:.18em;color:#ffc8a5;}
+.film-live:empty {display:none;}
+.film-note {font-size:.9rem;}
+@media(max-width:600px){.film-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));}.film-questions a,.film-tools a{font-size:.85rem;}}
