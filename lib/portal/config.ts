@@ -4,8 +4,8 @@ export const customerType = "subscriber";
 export const selfSignupTypes: readonly string[] = ["subscriber"];
 export const invitationTypes: readonly string[] = ["licensor","prime_producer"];
 const supplierWorkPanels = new Map([
-  ["licensor", "Licensing"],
-  ["prime_producer", "Production"],
+  ["licensor", "My shows"],
+  ["prime_producer", "My projects"],
 ]);
 export const supplierTypes: readonly string[] = [...supplierWorkPanels.keys()];
 export const accountLabels: Record<string, string> = {

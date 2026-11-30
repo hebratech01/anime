@@ -1,0 +1,27 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import SubscriberNav from "@/app/components/subscriber-nav";
+import { requirePortal } from "@/lib/auth/authorization";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+type Period={number:number;from:string;until:string;endedEarly:boolean};
+type Plan={state:"active"|"inactive"|"unavailable";from:string|null;until:string|null;periods:Period[]};
+const dates=new Intl.DateTimeFormat("en-PH",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Manila"});
+const format=(value:string)=>dates.format(new Date(value));
+export default async function PlanPage({searchParams}:{searchParams:Promise<{page?:string}>}) {
+  const {user,account}=await requirePortal();
+  if(account.account_type!=="subscriber") redirect("/portal");
+  const query=await searchParams;
+  const page=/^[1-9]\d{0,4}$/.test(query.page??"")?Number(query.page):1;
+  const result=await createAdminClient()?.rpc("anime_my_plan",{p_actor:user.id,p_page:page});
+  const data:Plan|null=result?.error?null:result?.data??null;
+  return <main className="sr-shell sp-panel" data-dept="anime"><SubscriberNav current="plan"/><header className="sr-top"><div><h1>My plan</h1><p>₱200 · 30 days of prepaid access</p></div></header>
+    <section className="sr-card"><h2>Current access</h2>
+    {data?.state==="active"&&data.from&&data.until?<p>Active from {format(data.from)} through {format(data.until)} PHT.</p>:
+      <p role="status">{data?.state==="inactive"?"No active paid period.":"Plan status is unavailable."}</p>}</section>
+    <section className="sr-card"><h2>Paid periods</h2>
+    {!data?<p role="status">Paid history is unavailable.</p>:data.periods.length===0?<p>{page===1?"No verified paid periods yet.":"No more paid periods."}</p>:
+      <ul className="sr-list">{data.periods.slice(0,12).map(p=><li key={p.number} className="sr-list-item"><div><strong>{p.number===1?"First paid period":"Paid renewal"}</strong><small>{format(p.from)} – {format(p.until)} PHT{p.endedEarly?" · Ended early":""}</small></div></li>)}</ul>}
+    <nav className="sr-pages" aria-label="Paid period history">{page>1&&<Link href={"/portal/plan?page="+(page-1)}>Previous</Link>}{data&&data.periods.length>12&&<Link href={"/portal/plan?page="+(page+1)}>Next</Link>}</nav></section>
+  </main>;
+}

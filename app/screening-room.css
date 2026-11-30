@@ -71,3 +71,26 @@ body { background:var(--cinema-bg); color:var(--cinema-ink); font-family:system-
   .an-user {flex:1 1 100%;justify-content:space-between;min-width:0;}
   .an-user>div {text-align:left;max-width:calc(100% - 6rem);}
 }
+.anime-customer-nav {display:flex;align-items:start;gap:.6rem;border-bottom:1px solid #494450;margin-bottom:1.2rem;}
+.anime-customer-nav>a,.anime-customer-nav summary,.anime-mobile-menu summary {display:inline-flex;align-items:center;min-height:44px;padding:.65rem .9rem;cursor:pointer;}
+.anime-customer-nav>a[aria-current] {border-bottom:3px solid #cfb7ff;color:#e6d6ff;}
+.anime-customer-nav details {margin-left:auto;position:relative;}
+.anime-customer-nav details form {position:absolute;right:0;top:100%;padding:.5rem;background:#25212a;border:1px solid #665574;z-index:2;}
+.anime-customer-nav details button {min-width:6rem;min-height:44px;}
+.anime-mobile-menu {display:none;}
+.film-breadcrumb {margin-bottom:1rem;}
+.film-breadcrumb a {text-decoration:underline;text-underline-offset:.22em;}
+.report-updating:empty {display:none;}
+@media(min-width:800px){
+  .an-app {display:grid;grid-template-columns:12.5rem minmax(0,1fr);grid-template-rows:auto 1fr;}
+  .an-app-top {grid-column:1/-1;}
+  .anime-sidebar {background:#19191d;border-right:1px solid var(--cinema-edge);}
+  .anime-sidebar .an-app-nav {position:sticky;top:0;display:grid;gap:.35rem;padding:1.2rem .8rem;border:0;}
+  .anime-sidebar .an-app-nav a {min-height:44px;}
+  .an-app-children {width:100%;min-width:0;}
+}
+@media(max-width:799px){
+  .anime-sidebar {display:none;}
+  .anime-mobile-menu {display:block;border-bottom:1px solid var(--cinema-edge);}
+  .anime-mobile-menu summary {list-style:revert;display:list-item;padding-left:1.1rem;}
+}

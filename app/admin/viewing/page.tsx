@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/auth/authorization";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Matrix, ReportHeader, formatPeriod, reportHref, type Axis } from "../components/reports/report";
-import { ReportForm, ReportLink } from "../components/reports/navigation";
+import { ReportForm, ReportLink, ResultStatus } from "../components/reports/navigation";
 
 const route="/admin/viewing";
 const measures={
@@ -60,7 +60,7 @@ export default async function Viewing({searchParams}:{searchParams:Promise<Recor
   });
   return <main className="film-report"><ReportHeader title="Episode viewing" scope="Verified playback · Locally retained activity · Manila calendar">
     {(Object.keys(measures) as Metric[]).map(k=><ReportLink key={k} active={k===metric} href={href({measure:k})}>{measures[k][1]}</ReportLink>)}
-  </ReportHeader><section className="film-results"><h2>{measures[metric][0]}</h2><p>{title?titles.get(title)??"Selected title":"All titles"} · {from} through {to} · By {level} and {by}</p>
+  </ReportHeader><section className="film-results"><ResultStatus/><h2>{measures[metric][0]}</h2><p>{title?titles.get(title)??"Selected title":"All titles"} · {from} through {to} · By {level} and {by}</p>
     {from>to?<p role="alert">Choose an end date on or after the start date.</p>:!rows.length?<p role="status">No eligible playback starts recorded for this selection.</p>:
       <Matrix caption={measures[metric][0]+" by "+level+" and "+by} rows={[...contents.values()]} columns={timeAxes} pivot={pivot}
         rowName="Content" columnName="Period" value={(content,time)=>cells.get(content)?.get(time)?.toLocaleString("en-PH")??"No observation"}/>}
@@ -71,11 +71,13 @@ export default async function Viewing({searchParams}:{searchParams:Promise<Recor
       {level!=="episode"&&<ReportLink href={href({level:level==="title"?"season":"episode",season:""})}>Drill into {level==="title"?"seasons":"episodes"}</ReportLink>}
       {by!=="year"&&<ReportLink href={href({by:by==="month"?"quarter":"year"})}>Group by {by==="month"?"quarter":"year"}</ReportLink>}
       {by!=="month"&&<ReportLink href={href({by:by==="year"?"quarter":"month"})}>Group by {by==="year"?"quarter":"month"}</ReportLink>}
-      <ReportLink href={href({layout:pivot?"rows":"columns"})}>Swap axes</ReportLink>
+      <ReportLink href={href({layout:pivot?"rows":"columns"})}>Swap rows and columns</ReportLink>
       {title&&<ReportLink href={href({title:"",season:"",level:"title"})}>Compare all titles</ReportLink>}
+    <ReportLink href={route}>Reset filters</ReportLink>
     </nav></section>
     <details className="film-options" open={from>to||undefined}><summary>Filter titles and dates</summary>
       <ReportForm action={route}><input type="hidden" name="measure" value={metric}/><input type="hidden" name="layout" value={state.layout}/>
+        {season&&<input type="hidden" name="season" value={season}/>}
         <label>From<input type="date" name="from" min={earliest} max={today} defaultValue={from} required/></label>
         <label>Through<input type="date" name="to" min={earliest} max={today} defaultValue={to} required/></label>
         <label>Title<select name="title" defaultValue={title}><option value="">All titles</option>{[...titles].map(([key,name])=><option value={key} key={key}>{name}</option>)}</select></label>

@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/auth/authorization";
 const sections = [
   ["Accounts","Find subscribers and production partners, manage access, and recover accounts.","/admin/accounts"],
   ["Suppliers","Review applications, open conversations, and manage supply submissions.","/admin/relations"],
-  ["Analytics","Explore episode viewing and prepaid subscription activity.","/admin/viewing"],
+  ["Reports","Explore episode viewing and prepaid subscription activity.","/admin/reports"],
 ] as const;
 
 export default async function AdminHome() {
