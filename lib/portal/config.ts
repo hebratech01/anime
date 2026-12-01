@@ -1,7 +1,7 @@
 export const departmentId = "anime";
 export const departmentName = "Anime";
 export const customerType = "subscriber";
-export const selfSignupTypes: readonly string[] = ["subscriber"];
+export const selfSignupTypes: readonly string[] = ["subscriber", "licensor", "prime_producer"];
 export const invitationTypes: readonly string[] = ["licensor","prime_producer"];
 const supplierWorkPanels = new Map([
   ["licensor", "My shows"],
