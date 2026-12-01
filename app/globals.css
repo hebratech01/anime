@@ -12,3 +12,15 @@
 .an-app-nav{padding:0 clamp(20px,5vw,65px);background:#171224;border-bottom:1px solid #382d49;display:flex;flex-wrap:wrap;column-gap:25px}.an-app-nav a{padding:17px 0;border-bottom:3px solid #dfacd9;font-weight:700;font-size:14px}
 .an-app-children{padding:clamp(28px,6vw,80px)}.an-overview h1{font-size:clamp(32px,6vw,56px);font-weight:700;letter-spacing:-.05em;margin:0 0 12px}.an-overview p{color:#b2a3c5}
 @media(max-width:540px){.an-app-top{align-items:flex-start;flex-direction:column;gap:16px}.an-user{width:100%;justify-content:space-between}.an-user>div{text-align:left}.an-entry-panel{margin:30px auto}.an-entry-head{padding:20px 24px}.an-app-children{padding:30px 22px}}
+
+.account-breakdown {margin-block:1rem;border-block:1px solid color-mix(in srgb,currentColor 26%,transparent);}
+.account-breakdown article {padding:.65rem .15rem;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent);}
+.account-breakdown article:last-child {border-bottom:0;}
+.account-breakdown header,.account-breakdown dl>div {display:flex;align-items:baseline;justify-content:space-between;gap:.65rem;}
+.account-breakdown h3 {margin:0;font:inherit;font-weight:650;overflow-wrap:anywhere;}
+.account-breakdown summary,.account-sheet summary {cursor:pointer;padding:.5rem 0;}
+.account-breakdown dl {margin:0;padding-inline-start:.9rem;}
+.account-breakdown dl>div {padding:.25rem 0;}
+.account-breakdown dt {min-width:0;overflow-wrap:anywhere;}
+.account-breakdown dd {margin:0;font-variant-numeric:tabular-nums;}
+.account-sheet {margin-block:1rem;}

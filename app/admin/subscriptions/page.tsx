@@ -42,18 +42,19 @@ export default async function Subscriptions({searchParams}:{searchParams:Promise
     {(Object.keys(measures) as Measure[]).map(k=><ReportLink key={k} active={measure===k} href={href({measure:k})}>{measures[k][1]}</ReportLink>)}
   </ReportHeader><section className="film-results"><ResultStatus/><h2>{measures[measure][0]}</h2>
     <p>{year}{compare?" compared with "+(year-1):""} · {quarter?"Quarter "+quarter+" · ":""}By {level}</p>
+    <nav className="film-tools" aria-label="Explore subscriptions">
+      {level!=="year"&&<ReportLink href={href({level:level==="month"?"quarter":"year",quarter:""})}>Roll up to {level==="month"?"quarters":"year"}</ReportLink>}
+      {level!=="month"&&<ReportLink href={href({level:level==="year"?"quarter":"month",quarter:""})}>Drill into {level==="year"?"quarters":"months"}</ReportLink>}
+      <ReportLink href={href({layout:pivot?"rows":"columns"})}>{pivot?"Browse by period":"Browse by year"}</ReportLink>
+      {year>2000&&<ReportLink href={href({compare:compare?"":"previous"})}>{compare?"Hide comparison":"Compare prior year"}</ReportLink>}
+    <ReportLink href={route}>Reset filters</ReportLink>
+    </nav>
     {axes.length?<Matrix caption={measures[measure][0]+" by "+level} rows={axes} columns={years.map(y=>({id:String(y),label:String(y)}))}
       pivot={pivot} rowName="Period" columnName="Year" value={(part,y)=>{
         const row=maps[years.indexOf(Number(y))]?.get(part);
         return !row?"No observation":row[measure]===null?"Period open":row[measure].toLocaleString("en-PH");
       }}/>:<p role="status">No verified paid periods are available for this selection.</p>}
-    <nav className="film-tools" aria-label="Explore subscriptions">
-      {level!=="year"&&<ReportLink href={href({level:level==="month"?"quarter":"year",quarter:""})}>Roll up to {level==="month"?"quarters":"year"}</ReportLink>}
-      {level!=="month"&&<ReportLink href={href({level:level==="year"?"quarter":"month",quarter:""})}>Drill into {level==="year"?"quarters":"months"}</ReportLink>}
-      <ReportLink href={href({layout:pivot?"rows":"columns"})}>Swap rows and columns</ReportLink>
-      {year>2000&&<ReportLink href={href({compare:compare?"":"previous"})}>{compare?"Hide comparison":"Compare prior year"}</ReportLink>}
-    <ReportLink href={route}>Reset filters</ReportLink>
-    </nav></section>
+</section>
     <details className="film-options"><summary>Change reporting period</summary>
       <ReportForm action={route}><input type="hidden" name="measure" value={measure}/><input type="hidden" name="layout" value={state.layout}/>
         {quarter&&<input type="hidden" name="quarter" value={quarter}/>}

@@ -20,10 +20,26 @@ export function Matrix({ caption, rows, columns, value, pivot, rowName, columnNa
   caption:string;rows:Axis[];columns:Axis[];value:(row:string,column:string)=>string; pivot:boolean;rowName:string;columnName:string;
 }) {
   const horizontal=pivot?rows:columns, vertical=pivot?columns:rows;
-  return <div className="film-table" role="region" aria-label={caption} tabIndex={0}><table>
+  const read=(group:Axis,item:Axis)=>pivot?value(item.id,group.id):value(group.id,item.id);
+  return <>
+    <section className="film-sequence" aria-label={caption}>
+      {vertical.map(group=><article key={group.id}>
+        <h3><Heading axis={group}/></h3>
+        {horizontal.length===1 ? <p className="film-single"><span>{horizontal[0].label}</span><strong>{read(group,horizontal[0])}</strong></p> :
+        <details open={vertical.length===1 || undefined}>
+          <summary>{`Compare ${horizontal.length} ${(pivot?rowName:columnName).toLowerCase()} groups`}</summary>
+          <dl>{horizontal.map(item=><div key={item.id}>
+            <dt><Heading axis={item}/></dt>
+            <dd>{read(group,item)}</dd>
+          </div>)}</dl>
+        </details>}
+      </article>)}
+    </section>
+    <details className="film-sheet"><summary>Open comparison table</summary>
+    <div className="film-table" role="region" aria-label={caption} tabIndex={0}><table>
     <caption>{caption}</caption><thead><tr><th scope="col">{pivot?columnName:rowName}</th>{horizontal.map(x=><th scope="col" key={x.id}><Heading axis={x}/></th>)}</tr></thead>
     <tbody>{vertical.map(y=><tr key={y.id}><th scope="row"><Heading axis={y}/></th>{horizontal.map(x=><td key={x.id}>{pivot?value(x.id,y.id):value(y.id,x.id)}</td>)}</tr>)}</tbody>
-  </table></div>;
+  </table></div></details></>;
 }
 export function formatPeriod(date:string, level:string) {
   const month=Number(date.slice(5,7));
