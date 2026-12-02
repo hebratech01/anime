@@ -20,7 +20,7 @@ export default async function PublicOffers({ searchParams }: { searchParams: Pro
     <button type="submit">Search</button>
     {query && <Link href="/shows">Clear search</Link>}
    </Form>
-   {!offers ? <p role="status">The catalog is unavailable.</p> : offers.length === 0 ? <p>No published offers match this view.</p> :
+   {!offers ? <p role="status">The catalog is unavailable.</p> : offers.length === 0 ? <p role="status">{query ? "No results for this search." : "No shows are available to browse yet."}</p> :
     <ul className="sr-list">{offers.slice(0, 24).map((offer, index) => <li className="sr-list-item" key={index}>
      <div><strong>{offer.title}</strong><small>{offer.label}</small></div>
      {offer.price !== undefined && <strong>{currency.format(offer.price / 100)}</strong>}
