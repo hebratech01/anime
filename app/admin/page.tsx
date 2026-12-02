@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/authorization";
 
 const sections = [
+  ["Catalog","Schedule approved episodes, check streaming windows and withdraw releases.","/admin/catalog"],
   ["Accounts","Find subscribers and production partners, manage access, and recover accounts.","/admin/accounts"],
   ["Suppliers","Review applications, open conversations, and manage supply submissions.","/admin/relations"],
   ["Reports","Explore episode viewing and prepaid subscription activity.","/admin/reports"],
