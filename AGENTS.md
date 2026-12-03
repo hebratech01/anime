@@ -7,3 +7,4 @@
 - **UI-COPY-001** — No internal workflow exposition in user-facing UI. Keep screens task-focused: labels, inputs, actions, actual status and essential guidance. Put business rules and approval procedures in documentation or context-specific help. Preserve required disclosures, material terms, consent and actionable security/error guidance. Review visible copy before release.
 - Follow the [integrated architecture](https://github.com/hilocarloarmenion03/admin/blob/second/loxada/architecture/README.md); use [local source contract](docs/integrated-architecture.md). No disconnected UI, fake evidence, or silent approval.
 - Use exact approved viewing evidence for merchandise proposals; import only verified HQ investigations. No feasibility action authorizes spending. See docs/opportunity-handoff.md.
+- Signed case exchange is transport only. Preserve independent approval and exact source digest. Never report HQ receipt from local submission alone.
