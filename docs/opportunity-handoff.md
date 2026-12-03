@@ -4,3 +4,7 @@ Outgoing Anime -> Merchandise: choose title from current approved viewing packet
 
 ## Signed source exchange (slice 3)
 HQ polls the exact independently approved case packages with the existing department Ed25519 verifier and a separate case-exchange domain. Pages contain at most 20 reviewed approval records; inactive approval yields null packet, not a new approval. The signed feedback supplies actual HQ intake timestamp and decision metadata only; never transfers the decision reason or raw identities. Receipt is idempotent and conflicting receipt rejected. Local approval and HQ receipt remain separate. Investigator delivery and findings relay still operator-mediated until separately reviewed transport is implemented.
+
+
+## Signed downstream exchange
+HQ signs exact independently approved decision packets; no public direct write. A fresh lease of at most five minutes is required to acknowledge or record findings. Pause or expiry blocks actions and hides the decision reason; history remains. Trusted independent Steward reviews findings and calls department_cases.approve_findings(case_id, reviewer_ref, review_ref, expiry), only exact reviewed result is exported. Acknowledgments are transmitted without free-text. HQ confirms result receipt by digest. No automatic approval, spending, or customer identity transfer. Findings withdrawal/expiry prevents future disclosure, prior HQ audit history retained under access controls. Multi-revision correction remains separate.
