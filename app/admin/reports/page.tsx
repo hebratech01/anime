@@ -12,7 +12,7 @@ const reports=[
 ] as const;
 export default async function Page(){
  await requireAdmin();const db=await createClient();const {data,error}=await db.rpc("anime_bi_closed_months");const history=coveredHistory(closedMonths(),error?null:data);
- return <main className="film-intelligence"><header><p>ANIME / CONTENT INTELLIGENCE</p><h1>Audience &amp; subscription intelligence</h1><p>Explore audience behavior, prepaid access and supplier performance.</p></header>
+ return <main className="film-intelligence"><header><p>ANIME / CONTENT INTELLIGENCE</p><h1>Audience &amp; subscription intelligence</h1><p><Link href="/admin/reporting">Reporting periods</Link></p><p>Explore audience behavior, prepaid access and supplier performance.</p></header>
  <nav className="bi-report-links" aria-label="Business questions">{reports.map(([href,title,description])=><Link key={href} href={href}><strong>{title}</strong><span>{description}</span></Link>)}</nav>
  {error&&<p role="status">Monthly reconciled source is unavailable. Existing report explorers remain accessible.</p>}
  <InsightSeries title="Paid periods started (approved monthly evidence)" history={history} explore="/admin/subscriptions"/>
