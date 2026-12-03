@@ -10,8 +10,8 @@ const supplierWorkPanels = new Map([
 export const supplierTypes: readonly string[] = [...supplierWorkPanels.keys()];
 export const accountLabels: Record<string, string> = {
   "subscriber": "Subscriber",
-  "licensor": "Anime rights supplier",
-  "prime_producer": "Lead production company"
+  "licensor": "Licensor",
+  "prime_producer": "Prime Producer"
 };
 export function isSupplier(type: string) { return supplierWorkPanels.has(type); }
 export function supplierWorkPanelName(type: string) { return supplierWorkPanels.get(type); }

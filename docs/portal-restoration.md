@@ -1,0 +1,2 @@
+# Portal restoration
+Restore subscriber catalog, prepaid plan, player, invitation, qualification and supplier submissions against existing backend. Direct suppliers must pass same qualification check as linked suppliers. Prime Producer remains invitation-only. Remove unsupported activity tab. Existing media rights and checkout enforcement retained. Full signed-in and payment acceptance remains pending; viewing starts are not proof of full viewing duration.
