@@ -94,3 +94,11 @@ body { background:var(--cinema-bg); color:var(--cinema-ink); font-family:system-
   .anime-mobile-menu {display:block;border-bottom:1px solid var(--cinema-edge);}
   .anime-mobile-menu summary {list-style:revert;display:list-item;padding-left:1.1rem;}
 }
+/* Public Anime registration: native form controls must remain readable in dark mode. */
+.an-entry-panel select{display:block;width:100%;min-width:0;min-height:44px;margin-top:.4rem;padding:.65rem .8rem;border:1px solid #626771;border-radius:6px;background:#121416;color:#f5f2ec;font:inherit;color-scheme:dark;}
+.an-entry-panel select option{background:#15171a;color:#f5f2ec;}
+.an-entry-panel .portal-field-group{display:grid;gap:.65rem;}
+.an-entry-panel .portal-field-group input{width:100%;min-width:0;}
+.an-entry-panel .an-password-help{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .9rem;}
+.an-entry-panel .an-password-help .portal-link-button{margin:0;padding:.5rem 0;}
+.an-entry-panel .an-password-help small{color:var(--cinema-muted);}
