@@ -8,13 +8,12 @@ const errors:Record<string,string>={invalid:"Check the form and use matching pas
 export default async function SubscribeRegistration({searchParams}:{searchParams:Promise<{error?:string;role?:string}>}){
  const {error,role}=await searchParams;
  return <AuthCard><h1>Create account</h1>
-   <p>Create a subscriber account or start a supplier application. Supplier access requires separate approval.</p>
+   <p>Create a subscriber account or start a supplier application. Licensors may apply directly. Prime Producers join by invitation only.</p>
    {error&&<p className="an-console-message" role="alert">{errors[error]??errors.failed}</p>}
    <form action={register}>
-    <label htmlFor="an-account-type">Account type<select id="an-account-type" name="account_type" defaultValue={role==="licensor" || role==="prime_producer" ? role : "subscriber"}>
+    <label htmlFor="an-account-type">Account type<select id="an-account-type" name="account_type" defaultValue={role==="licensor" ? role : "subscriber"}>
      <option value="subscriber">Subscriber</option>
      <option value="licensor">Licensor applicant</option>
-     <option value="prime_producer">Prime producer applicant</option>
     </select></label>
     <label htmlFor="an-email">Email address<input id="an-email" name="email" type="email" autoComplete="email" maxLength={254} required/></label>
     <NewPasswordFields/>

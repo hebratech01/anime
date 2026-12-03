@@ -24,10 +24,10 @@ export default async function SupplierWorkspace({searchParams}:{searchParams:Pro
      <Link className="sr-link" href="/portal/application">View supplier application</Link>
      {application.data?.status === "verified" && <p><Link className="sr-link" href="/portal/supply">Manage supplies</Link></p>}</> :
    <form className="sp-form" action={beginSupplierApplication}>
-    <h2>Apply with your current account</h2>
+    <h2>Apply with your current account</h2><p>Prime Producer access is invitation-only.</p>
     <label>Supplier type<select name="role" defaultValue="" required>
       <option value="" disabled>Choose a supplier type</option>
-      {supplierTypes.map(role=><option key={role} value={role}>{accountLabels[role]}</option>)}
+      {supplierTypes.filter(role=>role === "licensor").map(role=><option key={role} value={role}>{accountLabels[role]}</option>)}
     </select></label>
     <SubmitButton pendingLabel="Opening application…">Start application</SubmitButton>
    </form>}
