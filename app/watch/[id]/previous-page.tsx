@@ -19,7 +19,7 @@ export default async function Episode({params}:{params:Promise<{id:string}>}) {
   const allowed=info?.state==="eligible"?await db?.rpc("anime_open_episode",args).maybeSingle<{authorization:string}>():null;
   return <main className="sr-shell sp-panel an-watch" data-dept="anime"><SubscriberNav current="watch"/>
     <h1>{info?info.title:"Episode unavailable"}</h1>{info&&<p>Season {info.season} · Episode {info.episode}</p>}
-    {allowed?.data?<Player authorization={allowed.data.authorization} resume={info?.resume??0}/>:
+    {allowed?.data?<Player key={allowed.data.authorization} authorization={allowed.data.authorization} resume={info?.resume??0}/>:
       <section className="sr-card" role="status">{info?.state==="plan"?<><p>This episode requires active prepaid access.</p><Link className="sr-link" href="/portal/plan">View my plan</Link></>:
         <p>{info?.state==="region"?"Streaming rights do not cover this episode in your location.":"Playback is currently unavailable for this release."}</p>}</section>}
     {allowed?.data&&info?.next&&<Link className="sr-link" prefetch={false} href={"/watch/"+info.next}>Next eligible episode</Link>}
