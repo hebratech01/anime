@@ -10,6 +10,7 @@ const supplierViews = [
   { href: "/admin/onboarding", label: "Applications" },
   { href: "/admin/supply-work", label: "Supply submissions" },
   { href: "/admin/contracts", label: "Contracts" },
+  { href: "/admin/rights", label: "Rights" },
   { href: "/admin/settlements", label: "Settlements" },
   { href: "/admin/supplier-activity", label: "Activity" },
 ] as const;
