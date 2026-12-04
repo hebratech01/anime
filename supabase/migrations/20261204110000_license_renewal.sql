@@ -69,7 +69,7 @@ create function public.commercial_license_renewal_status()
 returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare actor uuid:=commercial_work.admin();
 begin
- return jsonb_build_object('options',(select coalesce(jsonb_agg(jsonb_build_object('item_id',i.id,'revision',v.revision,'title',v.title,'predecessor_id',r.id,'contract_ref',c.contract_ref,'old_until',prior.fields->>'valid_until','term_from',v.fields->>'valid_from','term_until',v.fields->>'valid_until','amount',(v.fields->>'price_centavos')::bigint,'quantity',r.quantity) order by v.title),'[]'::jsonb)
+ return jsonb_build_object('initial_offer_ids',(select coalesce(jsonb_agg(i.id),'[]'::jsonb) from supply_work.items i where commercial_work.current_offer(i.id,i.head) and i.owner_id<>actor and not exists(select 1 from commercial_work.request r where r.item_id=i.id and commercial_work.cancellation_state(r.id) is distinct from 'cancelled')),'options',(select coalesce(jsonb_agg(jsonb_build_object('item_id',i.id,'revision',v.revision,'title',v.title,'predecessor_id',r.id,'contract_ref',c.contract_ref,'old_until',prior.fields->>'valid_until','term_from',v.fields->>'valid_from','term_until',v.fields->>'valid_until','amount',(v.fields->>'price_centavos')::bigint,'quantity',r.quantity) order by v.title),'[]'::jsonb)
  from supply_work.items i join supply_work.revisions v on v.item_id=i.id and v.revision=i.head
  join commercial_work.request r on r.id=commercial_work.renewal_candidate(i.id,i.head,null)
  join commercial_work.contract c on c.request_id=r.id join supply_work.revisions prior on prior.item_id=i.id and prior.revision=r.revision
@@ -96,3 +96,16 @@ begin
 end $$;
 revoke all on function commercial_work.renewal_media_gate() from public,anon,authenticated,service_role;
 create trigger commercial_renewal_media_gate before insert on anime_playback.release_clearances for each row execute function commercial_work.renewal_media_gate();
+
+-- Recheck renewal eligibility before displaying or recording an authorized contract.
+CREATE OR REPLACE FUNCTION commercial_work.current_reviews(p_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE
+ SET search_path TO ''
+ SET "TimeZone" TO 'UTC'
+AS $function$
+select case when commercial_work.cancellation_state(p_id) is not null then false when exists(select 1 from commercial_work.license_renewal l join commercial_work.request r on r.id=l.request_id where l.request_id=p_id and commercial_work.prior_blocks(r.item_id,r.revision,r.stage,r.budget_id,r.exclusive,r.id)) then false when commercial_work.final_kind(p_id)='owner' then
+ exists(select 1 from owner_finance.decision d join commercial_work.review r on r.request_id=d.request_id and r.kind='owner' and r.actor=d.owner_id where d.request_id=p_id and d.approved and d.valid_until>now() and d.submission_digest=owner_finance.digest(owner_finance.packet(p_id)))
+ else coalesce((select count(*)=3 and bool_and(commercial_work.allowed(v.actor,v.kind)) from commercial_work.review v where v.request_id=p_id and v.kind in ('rights','finance','routine')),false) end
+$function$;
