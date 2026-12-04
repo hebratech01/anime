@@ -1,0 +1,14 @@
+# Browser playback checkpoints — Slice 9A
+
+## Scope and ownership
+The existing licensed-media stream remains authoritative for subscriber, country, current paid period, release and media-version access. The browser reports a monotonic sequence, current integer content position, and playing/paused/ended state to the same-origin stream endpoint. Active playback samples every 15 seconds, plus pause, seek completion, ending and page-hide checkpoints. The server rejects malformed, oversized, cross-origin or ineligible requests; no client-supplied account ID or timestamp. Legacy bodyless start messages remain supported.
+
+One private latest checkpoint per authorized attempt; a newer sequence replaces prior data, out-of-order messages do not overwrite, and same-state writes are limited to one per second. Requires first bytes and an eligible playback attempt. The server clamps positions to media duration and does not clear resume on an early claimed ending. Existing 90-day authorization cleanup cascades to attempts and checkpoints; the same local retention rule applies. No cross-department identity or raw checkpoint transfer.
+
+## Resume and operational report
+Continue watching and the episode resume point select the latest usable progress for the current media version, including browser checkpoints and existing verified intervals. A client-reported ending or final position clears the resume suggestion only; it does not prove completion. A new attempt without progress does not erase an existing resume point. Failed/best-effort browser messages can leave the last saved point; multi-tab observations are last observed, not a synchronized playback session.
+
+The admin-only Episode viewing explorer shows sampled starts / eligible recorded starts for the same selected Manila start-date and title/season scope. No starts means no denominator, and unavailable RPC data is not zero. The operational sampling coverage is not duration, completion, unique viewers, or evidence of actual human attention. Do not use it as a financial or rights measure. Existing verified progress and approved HQ viewing export remain unchanged. Trusted independently verified interval ingestion/reconciliation remains a separate launch dependency.
+
+## Verification
+Populated rollback-only database scenario: active subscriber and eligible media, first-delivery requirement, start, resume position, stale sequence, wrong subscriber and country, reported end, sampling coverage, suspension, and no writes to verified progress. Passed after correcting the fixed-statement-timestamp fixture. Migration applied; anonymous/authenticated direct RPC access denied; server role only. Zero production starts/checkpoints/verified intervals at installation. No production subscriber, paid period, title, or test evidence persisted. Actual authorized media playback, browser lifecycle behavior and full approved evidence release still require acceptance.
