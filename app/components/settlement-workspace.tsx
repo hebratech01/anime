@@ -12,7 +12,7 @@ type Row={id:string;request_id:string;title:string;stage:string;contract_ref:str
 type Data={staff:boolean;summary:Summary;rows:Row[]};
 type Params={status?:string;page?:string;delivery?:string;result?:string};
 const idPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const money=(value:string|null)=>{if(value===null||!/^\d+$/.test(value))return "—";const n=BigInt(value);return "₱"+(n/100n).toLocaleString("en-PH")+"."+String(n%100n).padStart(2,"0");};
+const money=(value:string|null)=>{if(value===null||!/^\d+$/.test(value))return "—";const n=BigInt(value);return "₱"+(n/BigInt(100)).toLocaleString("en-PH")+"."+String(n%BigInt(100)).padStart(2,"0");};
 const date=(v:string|null)=>v?new Intl.DateTimeFormat("en-PH",{dateStyle:"medium",timeStyle:"medium",timeZone:"Asia/Manila"}).format(new Date(v))+" PHT":"—";
 const label=(s:string)=>s==="license"?"License":"Production";
 async function save(form:FormData){"use server";
