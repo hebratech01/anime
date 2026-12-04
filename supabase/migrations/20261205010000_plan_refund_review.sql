@@ -29,7 +29,7 @@ declare actor uuid:=commercial_work.admin(); r anime_billing.refunds; subscriber
 begin
  if not commercial_work.allowed(actor,'payment') then raise insufficient_privilege;end if;
  if p_evidence is null or length(btrim(p_evidence)) not between 1 and 200 then raise exception 'Evidence required';end if;
- select p.subscriber into strict subscriber_id from anime_billing.refunds r join anime_billing.charges c on c.id=r.charge_id join anime_billing.purchases p on p.id=c.purchase_id where r.id=p_refund;
+ select p.subscriber into strict subscriber_id from anime_billing.refunds source join anime_billing.charges c on c.id=source.charge_id join anime_billing.purchases p on p.id=c.purchase_id where source.id=p_refund;
  perform pg_advisory_xact_lock(hashtextextended(subscriber_id::text,300));
  select * into strict r from anime_billing.refunds where id=p_refund for update;
  if not anime_billing.routine_refund_eligible(p_refund) then raise exception 'Not an eligible routine plan refund';end if;
@@ -43,7 +43,7 @@ declare actor uuid:=commercial_work.admin(); d anime_billing.routine_refund_prop
 begin
  if not commercial_work.allowed(actor,'finance') then raise insufficient_privilege;end if;
  if p_approved is null or p_evidence is null or length(btrim(p_evidence)) not between 1 and 200 then raise exception 'Review evidence required';end if;
- select p.subscriber into strict subscriber_id from anime_billing.refunds r join anime_billing.charges c on c.id=r.charge_id join anime_billing.purchases p on p.id=c.purchase_id where r.id=p_refund;
+ select p.subscriber into strict subscriber_id from anime_billing.refunds source join anime_billing.charges c on c.id=source.charge_id join anime_billing.purchases p on p.id=c.purchase_id where source.id=p_refund;
  perform pg_advisory_xact_lock(hashtextextended(subscriber_id::text,300));
  select * into strict r from anime_billing.refunds where id=p_refund for update;
  select * into strict d from anime_billing.routine_refund_proposal where refund_id=p_refund for update;
