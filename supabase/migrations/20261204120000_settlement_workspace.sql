@@ -55,7 +55,7 @@ begin
  'execution_amount',case when staff then x.execution_amount::text end,'paid_amount',case when staff or x.status='reconciled' then x.paid_amount::text end,
  'can_execute',may_pay and x.status='awaiting_transfer' and x.requested_by<>viewer,
  'can_reconcile',may_pay and x.status='awaiting_reconciliation' and x.executed_by<>viewer and x.accepted_by<>viewer
- ) order by case x.status when 'mismatch' then 0 when 'awaiting_reconciliation' then 1 when 'awaiting_transfer' then 2 else 3 end,x.accepted_at desc,x.id),'[]'::jsonb) from page_rows)) into result from summary;
+ ) order by case x.status when 'mismatch' then 0 when 'awaiting_reconciliation' then 1 when 'awaiting_transfer' then 2 else 3 end,x.accepted_at desc,x.id),'[]'::jsonb) from page_rows x)) into result from summary;
  return result;
 end $$;
 revoke all on function public.commercial_settlement_workspace(text,integer,uuid) from public,anon,authenticated,service_role;
