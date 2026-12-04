@@ -74,5 +74,35 @@ begin
  (relation_id,maker,'admin','[DEMO] Received. We will review the submitted evidence and confirm the next step.',clock_timestamp()-interval '1 minute');
  if (select count(*) from public.supplier_messages where relationship_id=relation_id)<>3 then raise exception 'Demo thread is not linked';end if;
  if not exists(select 1 from public.supplier_relationships where id=relation_id and user_id=supplier and last_sender_kind='admin' and last_message_at is not null) then raise exception 'Demo inbox metadata missing';end if;
+ -- History uses actual source records; no precomputed dashboard values.
+ declare base_month date:=(date_trunc('month',now() at time zone 'Asia/Manila')::date-interval '6 months')::date; month_key date; closed_day date; start_at timestamptz; until_at timestamptz; previous_end timestamptz[]:=array_fill(null::timestamptz,array[15]); people uuid[]:=array[]::uuid[]; person uuid; j integer; i integer; ref text; packet jsonb; hist_order uuid; hist_quote uuid; hist_line uuid; hist_alloc uuid; hist_period uuid; hist_vol uuid; hist_edition uuid; 
+ begin
+ for j in 1..15 loop
+  person:=gen_random_uuid();
+  if current_setting('loxada.demo.persist',true)='on' then
+   select id into strict person from auth.users where email='demo-anime-history-'||lpad(j::text,2,'0')||'@example.invalid' and email_confirmed_at is not null and raw_app_meta_data->>'loxada_demo'='true';
+  else
+   insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data,raw_app_meta_data) values(person,k||'-history-'||j||'@example.invalid',now(),'{}','{}');
+  end if;
+  insert into public.portal_accounts(user_id,account_type,display_name,status) values(person,'subscriber','[DEMO] Harbor customer '||lpad(j::text,2,'0'),'active') on conflict(user_id) do update set account_type='subscriber',display_name=excluded.display_name,status='active';
+  people:=array_append(people,person);
+ end loop;
+ for i in 0..5 loop
+  month_key:=(base_month+make_interval(months=>i))::date;
+  start_at:=(month_key+interval '1 day') at time zone 'Asia/Manila';
+  for j in 1..10+i loop
+   person:=people[j];ref:=k||'-history-'||i||'-'||j;hist_order:=gen_random_uuid();
+   until_at:=greatest(start_at,previous_end[j])+interval '720 hours';
+   hist_period:=gen_random_uuid();
+   insert into customer_catalog.paid_periods(id,user_id,payment_evidence_ref,activation_ref,activated_at,ends_at) values(hist_period,person,ref,ref,greatest(start_at,previous_end[j]),until_at);
+   insert into anime_billing.purchases(id,subscriber,request_key,created_at,expected_start,state,confirmed_start,confirmed_end,period_id) values(hist_order,person,gen_random_uuid(),start_at-interval '1 minute',greatest(start_at,previous_end[j]),'paid',greatest(start_at,previous_end[j]),until_at,hist_period);
+   insert into anime_billing.charges(purchase_id,provider,charge_ref,amount,currency,confirmed_at,verification_ref,applied) values(hist_order,'demo',ref,20000,'PHP',start_at-interval '1 minute',ref,true);
+   previous_end[j]:=until_at;
+  end loop;
+  packet:=department_transport.finance_month_candidate(month_key,1,statement_timestamp());
+  if packet is null or packet->>'coverage'<>'released' then raise exception 'Demo month % did not release: %',month_key,packet;end if;
+  if (packet->'rows'->0->>'paid_period_starts')::integer<>10+i then raise exception 'Subscription source reconciliation mismatch %',packet;end if;
+ end loop;
+ end;
 end $test$;
 rollback;
