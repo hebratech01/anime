@@ -36,6 +36,13 @@ begin
  perform public.commercial_confirm_payment(d,1000,k,'test independent reconciliation',paid_at);
  result:=public.commercial_settlement_workspace('all',1,d);
  if result->'summary'->>'reconciled'<>'1000' or result->'summary'->>'awaiting_transfer'<>'0' or result->'summary'->>'awaiting_reconciliation'<>'0' or result->'rows'->0->>'status'<>'reconciled' then raise exception 'Reconciled totals incorrect';end if;
+ -- Force an inconsistent evidence record in rollback-only fixtures; it must not be counted as reconciled.
+ update commercial_work.payment set amount=999 where delivery_id=d;
+ result:=public.commercial_settlement_workspace('mismatch',1,d);
+ if result->'summary'->>'mismatch_amount'<>'1000' or result->'summary'->>'reconciled'<>'0' or result->'rows'->0->>'can_reconcile'<>'false' or result->'rows'->0->>'status'<>'mismatch' then raise exception 'Mismatch was counted or actionable';end if;
+ update commercial_work.payment set amount=1000 where delivery_id=d;
+ result:=public.commercial_settlement_workspace('awaiting_transfer',1,d);
+ if jsonb_array_length(result->'rows')<>0 or result->'summary'->>'reconciled'<>'1000' then raise exception 'Filtered list and scoped summary inconsistent';end if;
  perform set_config('request.jwt.claim.sub',supplier::text,true);
  result:=public.commercial_settlement_workspace('all',1,d);
  if result->>'staff'<>'false' or result->'rows'->0->>'paid_amount'<>'1000' or result->'rows'->0->>'execution_provider' is not null or result->'rows'->0->>'reconciliation_ref' is not null or result->'rows'->0->>'can_reconcile'<>'false' then raise exception 'Supplier scope or evidence leakage';end if;
