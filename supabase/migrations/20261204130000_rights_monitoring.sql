@@ -37,7 +37,7 @@ begin
  left join customer_catalog.listings l on l.id=d.listing
  left join lateral (select q.id from commercial_work.request q join commercial_work.contract k on k.request_id=q.id where q.item_id=c.item_id and q.revision=c.revision and k.contract_ref=c.executed_contract_ref order by q.id limit 1) r on true
  ), classified as (
- select s.*, (s.rights_status in ('expiring','expired','revoked') or s.publication_status='media_unavailable' or (s.publication_end>observed and s.publication_end<=observed+make_interval(days=>p_window) and s.publication_end<s.rights_end)) as attention
+ select s.*, (s.rights_status in ('expiring','expired','revoked') or s.publication_status in ('media_unavailable','withdrawn') or (s.publication_end is not null and s.publication_end<=observed+make_interval(days=>p_window) and s.publication_end<s.rights_end)) as attention
  from source s
  ), totals as (
  select jsonb_build_object('total',count(*),'attention',count(*) filter(where attention),'expiring',count(*) filter(where rights_status='expiring'),'expired',count(*) filter(where rights_status='expired'),'revoked',count(*) filter(where rights_status='revoked'),'future',count(*) filter(where rights_status='future'),'active',count(*) filter(where rights_status='active'),'media_unavailable',count(*) filter(where publication_status='media_unavailable')) as summary from classified
