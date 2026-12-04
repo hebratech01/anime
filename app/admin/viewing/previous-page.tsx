@@ -11,7 +11,7 @@ const measures={
   content_seconds:["Verified content seconds","How much content is viewed?"],
 } as const;
 type Metric=keyof typeof measures;
-type Row=Record<Metric,number>&{period:string;title_name:string;title_id:string;season_number:number|null;episode_number:number|null};
+type Row=Record<Metric,number|null>&{period:string;title_name:string;title_id:string;season_number:number|null;episode_number:number|null};
 type Client=NonNullable<ReturnType<typeof createAdminClient>>;
 const manila=new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"Asia/Manila"});
 
@@ -41,11 +41,13 @@ export default async function Viewing({searchParams}:{searchParams:Promise<Recor
   const href=(changes:Record<string,string>)=>reportHref(route,state,changes);
   const client=createAdminClient();
   if(!client)throw new Error("Viewing report unavailable");
-  const [all, choices, sampleCoverage]=await Promise.all([from<=to?readRows(client,from,to,title,level,by):Promise.resolve([]),readRows(client,earliest,today,"","title","year"),from<=to?client.rpc("anime_player_sample_coverage",{p_from:from,p_to:to,p_title:title||null,p_season:season?Number(season):null}):Promise.resolve(null)]);
+  const scope={p_from:from,p_to:to,p_title:title||null,p_season:season?Number(season):null};
+  const [all, choices, sampleCoverage, verifiedCoverage]=await Promise.all([from<=to?readRows(client,from,to,title,level,by):Promise.resolve([]),readRows(client,earliest,today,"","title","year"),from<=to?client.rpc("anime_player_sample_coverage",scope):Promise.resolve(null),from<=to?client.rpc("anime_verified_coverage",scope):Promise.resolve(null)]);
+  const verified=verifiedCoverage&&!verifiedCoverage.error?verifiedCoverage.data as {eligible_starts:number;sealed_starts:number;last_received_at:string|null;observed_at:string}:null;
   const sample=sampleCoverage&&!sampleCoverage.error?sampleCoverage.data as {eligible_starts:number;sampled_starts:number;last_sample_at:string|null}:null;
   const rows=all.filter(r=>!season||r.season_number===Number(season));
   const titles=new Map(choices.map(r=>[r.title_id,r.title_name]));
-  const contents=new Map<string,Axis>(), periods=new Set<string>(), cells=new Map<string,Map<string,number>>();
+  const contents=new Map<string,Axis>(), periods=new Set<string>(), cells=new Map<string,Map<string,number|null>>();
   for(const r of rows) {
     const id=JSON.stringify([r.title_id,r.season_number,r.episode_number]);
     const label=r.title_name+(r.season_number===null?"":" · Season "+r.season_number)+(r.episode_number===null?"":" · Episode "+r.episode_number);
@@ -59,9 +61,10 @@ export default async function Viewing({searchParams}:{searchParams:Promise<Recor
     const end=next.toISOString().slice(0,10);
     return {id,label:formatPeriod(id,by),href:by==="month"?undefined:href({by:by==="year"?"quarter":"month",from:id>from?id:from,to:end<to?end:to})};
   });
-  return <main className="film-report"><ReportHeader title="Episode viewing" scope="Verified playback · Locally retained activity · Manila calendar">
+  return <main className="film-report"><ReportHeader title="Episode viewing" scope="Recorded starts and independently attested viewing · Manila calendar">
     {(Object.keys(measures) as Metric[]).map(k=><ReportLink key={k} active={k===metric} href={href({measure:k})}>{measures[k][1]}</ReportLink>)}
   </ReportHeader><section className="film-results"><ResultStatus/><h2>{measures[metric][0]}</h2><p>{title?titles.get(title)??"Selected title":"All titles"} · {from} through {to} · By {level} and {by}</p>
+    <section className="film-note" aria-label="Independent evidence coverage"><strong>Independent viewing evidence</strong>{from>to?<p>Choose a valid date range.</p>:!verified?<p>Evidence coverage unavailable.</p>:verified.eligible_starts===0?<p>No eligible playback starts.</p>:<><p>{verified.sealed_starts.toLocaleString("en-PH")} of {verified.eligible_starts.toLocaleString("en-PH")} eligible starts have complete independently attested coverage ({Math.round(verified.sealed_starts/verified.eligible_starts*100)}%).</p>{verified.sealed_starts<verified.eligible_starts&&<p>Confirmed endings and content seconds are unavailable for groups with incomplete evidence.</p>}</>}{verified?.last_received_at&&<p>Last evidence received: {new Intl.DateTimeFormat("en-PH",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Manila"}).format(new Date(verified.last_received_at))} PHT</p>}</section>
     <section className="film-note" aria-label="Player progress coverage"><strong>Player progress coverage</strong>{from>to?<p>Choose a valid date range.</p>:!sample?<p>Coverage unavailable.</p>:sample.eligible_starts===0?<p>No playback starts to evaluate.</p>:<p>{sample.sampled_starts.toLocaleString("en-PH")} of {sample.eligible_starts.toLocaleString("en-PH")} recorded starts have a browser checkpoint ({Math.round(sample.sampled_starts/sample.eligible_starts*100)}%).</p>}<p>Browser checkpoints support resume; they are not verified viewing time or endings.</p></section>
     <nav className="film-tools" aria-label="Explore viewing">
       <ReportLink href={href({from:manila.format(new Date(Date.now()-29*86400000)),to:today})}>Last 30 days</ReportLink>
@@ -76,7 +79,7 @@ export default async function Viewing({searchParams}:{searchParams:Promise<Recor
     </nav>
     {from>to?<p role="alert">Choose an end date on or after the start date.</p>:!rows.length?<p role="status">No eligible playback starts recorded for this selection.</p>:
       <Matrix caption={measures[metric][0]+" by "+level+" and "+by} rows={[...contents.values()]} columns={timeAxes} pivot={pivot}
-        rowName="Content" columnName="Period" value={(content,time)=>cells.get(content)?.get(time)?.toLocaleString("en-PH")??"No observation"}/>}
+        rowName="Content" columnName="Period" value={(content,time)=>{const value=cells.get(content)?.get(time);return value===null?"Evidence incomplete":value===undefined?"No observation":value.toLocaleString("en-PH");}}/>}
 </section>
     <details className="film-options" open={from>to||undefined}><summary>Filter titles and dates</summary>
       <ReportForm action={route}><input type="hidden" name="measure" value={metric}/><input type="hidden" name="layout" value={state.layout}/>
@@ -86,5 +89,5 @@ export default async function Viewing({searchParams}:{searchParams:Promise<Recor
         <label>Title<select name="title" defaultValue={title}><option value="">All titles</option>{[...titles].map(([key,name])=><option value={key} key={key}>{name}</option>)}</select></label>
         <label>Content level<select name="level" defaultValue={level}>{["title","season","episode"].map(l=><option key={l}>{l}</option>)}</select></label>
         <label>Time level<select name="by" defaultValue={by}>{["year","quarter","month"].map(l=><option key={l}>{l}</option>)}</select></label>
-      </ReportForm></details><p className="film-note">{metric==="viewers"?"Accounts are counted once within each displayed content and time group.":metric==="content_seconds"?"Repeated positions within a playback attempt count once. This measure uses verified content position intervals.":metric==="completions"?"A verified ending counts once in the attempt’s start period.":"Each eligible playback attempt counts once in its start period."}</p></main>;
+      </ReportForm></details><p className="film-note">{metric==="viewers"?"Accounts are counted once within each displayed content and time group.":metric==="content_seconds"?"Repeated positions within an attempt count once. This measure requires independently attested complete attempt coverage; it does not prove human attention.":metric==="completions"?"An independently attested ending counts once in the attempt’s start period. Missing evidence is not zero.":"Each eligible playback attempt counts once in its start period."}</p></main>;
 }
