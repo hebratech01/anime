@@ -41,7 +41,8 @@ export default async function Viewing({searchParams}:{searchParams:Promise<Recor
   const href=(changes:Record<string,string>)=>reportHref(route,state,changes);
   const client=createAdminClient();
   if(!client)throw new Error("Viewing report unavailable");
-  const [all, choices]=await Promise.all([from<=to?readRows(client,from,to,title,level,by):Promise.resolve([]),readRows(client,earliest,today,"","title","year")]);
+  const [all, choices, sampleCoverage]=await Promise.all([from<=to?readRows(client,from,to,title,level,by):Promise.resolve([]),readRows(client,earliest,today,"","title","year"),from<=to?client.rpc("anime_player_sample_coverage",{p_from:from,p_to:to,p_title:title||null,p_season:season?Number(season):null}):Promise.resolve(null)]);
+  const sample=sampleCoverage&&!sampleCoverage.error?sampleCoverage.data as {eligible_starts:number;sampled_starts:number;last_sample_at:string|null}:null;
   const rows=all.filter(r=>!season||r.season_number===Number(season));
   const titles=new Map(choices.map(r=>[r.title_id,r.title_name]));
   const contents=new Map<string,Axis>(), periods=new Set<string>(), cells=new Map<string,Map<string,number>>();
@@ -61,6 +62,7 @@ export default async function Viewing({searchParams}:{searchParams:Promise<Recor
   return <main className="film-report"><ReportHeader title="Episode viewing" scope="Verified playback · Locally retained activity · Manila calendar">
     {(Object.keys(measures) as Metric[]).map(k=><ReportLink key={k} active={k===metric} href={href({measure:k})}>{measures[k][1]}</ReportLink>)}
   </ReportHeader><section className="film-results"><ResultStatus/><h2>{measures[metric][0]}</h2><p>{title?titles.get(title)??"Selected title":"All titles"} · {from} through {to} · By {level} and {by}</p>
+    <section className="film-note" aria-label="Player progress coverage"><strong>Player progress coverage</strong>{from>to?<p>Choose a valid date range.</p>:!sample?<p>Coverage unavailable.</p>:sample.eligible_starts===0?<p>No playback starts to evaluate.</p>:<p>{sample.sampled_starts.toLocaleString("en-PH")} of {sample.eligible_starts.toLocaleString("en-PH")} recorded starts have a browser checkpoint ({Math.round(sample.sampled_starts/sample.eligible_starts*100)}%).</p>}<p>Browser checkpoints support resume; they are not verified viewing time or endings.</p></section>
     <nav className="film-tools" aria-label="Explore viewing">
       <ReportLink href={href({from:manila.format(new Date(Date.now()-29*86400000)),to:today})}>Last 30 days</ReportLink>
       <ReportLink href={href({from:earliest,to:today})}>Full retained window</ReportLink>
