@@ -95,3 +95,25 @@ export async function recoverXenditPlanPayment(actor:string,purchase:string):Pro
   return saved.error||!saved.data?"unavailable":"updated";
  }catch{return "unavailable";}
 }
+
+// Reconcile a refund already created externally. No provider POST or new payment.
+export async function reconcileXenditPlanRefund(actor:string,refund:string,providerRefund:string):Promise<"updated"|"pending"|"unavailable">{
+ const refundPattern=/^rfd-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+ if(!xenditSandboxReady()||!uuid.test(actor)||!uuid.test(refund)||!refundPattern.test(providerRefund))return "unavailable";
+ const db=createAdminClient();if(!db)return "unavailable";
+ try{
+  const snapshot=await db.rpc("anime_xendit_refund_snapshot",{p_actor:actor,p_refund:refund});
+  if(snapshot.error||!snapshot.data)return "unavailable";
+  const s=snapshot.data;
+  if(s.state==="confirmed")return s.provider_ref===providerRefund?"updated":"unavailable";
+  if(s.state!=="approved"||typeof s.charge!=="string"||!paymentIdPattern.test(s.charge)||s.amount_centavos!==20000||!Number.isFinite(Date.parse(s.decided_at))||!Number.isFinite(Date.parse(s.charge_at)))return "unavailable";
+  const r=await api("/v3/refunds/"+providerRefund);
+  if(r.refund_id!==providerRefund||r.reference_id!=="loxada-test-anime-refund-"+refund||r.payment_id!==s.charge||r.currency!=="PHP"||r.channel_code!=="GCASH"||amount(r.amount)!==s.amount_centavos)return "unavailable";
+  if(r.status==="PENDING")return "pending";
+  if(r.status!=="SUCCEEDED")return "unavailable";
+  const created=Date.parse(r.created),updated=Date.parse(r.updated);
+  if(!Number.isFinite(created)||!Number.isFinite(updated)||created<Math.max(Date.parse(s.decided_at),Date.parse(s.charge_at))||updated<created||updated>Date.now())return "unavailable";
+  const saved=await db.rpc("anime_xendit_reconcile_refund",{p_actor:actor,p_refund:refund,p_charge:s.charge,p_provider_refund:providerRefund,p_amount:s.amount_centavos,p_confirmed_at:new Date(updated).toISOString()});
+  return !saved.error&&saved.data===true?"updated":"unavailable";
+ }catch{return "unavailable";}
+}
