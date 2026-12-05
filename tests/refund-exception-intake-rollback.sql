@@ -32,6 +32,9 @@ begin
  result:=public.commercial_refund_exception_workspace('open',1);
  if not exists(select 1 from jsonb_array_elements(result->'rows') x where x->>'assessment_id'=assessment::text and x->>'status'='reconciliation_required') then raise exception 'Assessment status missing %',result;end if;
  if (select state from anime_billing.refunds where id=key_value::uuid)<>'requested' then raise exception 'Assessment altered refund state';end if;
+ update commercial_work.delegation set valid_until=now()-interval '1 minute' where user_id=reviewer and scope='finance';
+ result:=public.commercial_refund_exception_workspace('open',1);
+ if not exists(select 1 from jsonb_array_elements(result->'rows') x where x->>'assessment_id'=assessment::text and x->>'status'='authority_changed') then raise exception 'Expired review authority not reflected';end if;
  result:=public.commercial_refund_exception_workspace('history',1);
  if not exists(select 1 from jsonb_array_elements(result->'rows') x where x->>'assessment_id'=assessment::text and x->>'review_evidence'=k) then raise exception 'Review evidence absent';end if;
 end $test$;
