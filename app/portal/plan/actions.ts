@@ -41,5 +41,5 @@ export async function checkPlanPayment(form:FormData){
  if(typeof purchase!=="string"||!uuid.test(purchase))redirect(plan+"?notice=payment-unavailable");
  const result=await recoverXenditPlanPayment(user.id,purchase.toLowerCase());
  revalidatePath(plan);
- redirect(plan+"?notice="+(result==="updated"?"payment-updated":result==="pending"?"payment-pending":"payment-unavailable"));
+ redirect(plan+"?notice="+(result==="updated"?"payment-updated":result==="pending"?"payment-pending":result==="ended"?"payment-ended":"payment-unavailable"));
 }

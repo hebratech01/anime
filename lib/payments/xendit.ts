@@ -75,7 +75,7 @@ export async function verifyXenditCapture(paymentId:string,ref:string){
 }
 
 // Recover only a bound checkout owned by the current subscriber. No create/cancel or refund call.
-export async function recoverXenditPlanPayment(actor:string,purchase:string):Promise<"updated"|"pending"|"unavailable">{
+export async function recoverXenditPlanPayment(actor:string,purchase:string):Promise<"updated"|"pending"|"ended"|"unavailable">{
  if(!xenditSandboxReady()||!uuid.test(actor)||!uuid.test(purchase))return "unavailable";
  const db=createAdminClient();if(!db)return "unavailable";
  try{
@@ -86,7 +86,8 @@ export async function recoverXenditPlanPayment(actor:string,purchase:string):Pro
   if(s.state!=="pending"||typeof s.request_id!=="string"||!requestIdPattern.test(s.request_id)||s.amount_centavos!==20000)return "unavailable";
   const r=await api("/v3/payment_requests/"+s.request_id);
   if(r.payment_request_id!==s.request_id||r.reference_id!==reference(purchase)||r.type!=="PAY"||r.country!=="PH"||r.currency!=="PHP"||r.channel_code!=="GCASH"||r.capture_method!=="AUTOMATIC"||amount(r.request_amount)!==s.amount_centavos)return "unavailable";
-  if(["REQUIRES_ACTION","PENDING"].includes(r.status))return "pending";
+  if(["REQUIRES_ACTION","PENDING","ACCEPTING_PAYMENTS","AUTHORIZED"].includes(r.status))return "pending";
+  if(["FAILED","EXPIRED","CANCELED"].includes(r.status))return "ended";
   if(r.status!=="SUCCEEDED"||typeof r.latest_payment_id!=="string"||!paymentIdPattern.test(r.latest_payment_id))return "unavailable";
   const p=await verifyXenditCapture(r.latest_payment_id,reference(purchase));
   if(p.orderId!==purchase||p.centavos!==s.amount_centavos)return "unavailable";
@@ -97,16 +98,26 @@ export async function recoverXenditPlanPayment(actor:string,purchase:string):Pro
 }
 
 // Reconcile a refund already created externally. No provider POST or new payment.
-export async function reconcileXenditPlanRefund(actor:string,refund:string,providerRefund:string):Promise<"updated"|"pending"|"unavailable">{
+export async function reconcileXenditPlanRefund(actor:string,refund:string,providerRefund:string=""):Promise<"updated"|"pending"|"not-found"|"unavailable">{
  const refundPattern=/^rfd-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
- if(!xenditSandboxReady()||!uuid.test(actor)||!uuid.test(refund)||!refundPattern.test(providerRefund))return "unavailable";
+ if(!xenditSandboxReady()||!uuid.test(actor)||!uuid.test(refund)||(providerRefund!==""&&!refundPattern.test(providerRefund)))return "unavailable";
  const db=createAdminClient();if(!db)return "unavailable";
  try{
   const snapshot=await db.rpc("anime_xendit_refund_snapshot",{p_actor:actor,p_refund:refund});
   if(snapshot.error||!snapshot.data)return "unavailable";
   const s=snapshot.data;
-  if(s.state==="confirmed")return s.provider_ref===providerRefund?"updated":"unavailable";
+  if(s.state==="confirmed")return (!providerRefund||s.provider_ref===providerRefund)?"updated":"unavailable";
   if(s.state!=="approved"||typeof s.charge!=="string"||!paymentIdPattern.test(s.charge)||s.amount_centavos!==20000||!Number.isFinite(Date.parse(s.decided_at))||!Number.isFinite(Date.parse(s.charge_at)))return "unavailable";
+  // The payment-scoped list resolves an unknown refund ID without issuing a refund.
+  if(!providerRefund){
+   const records:unknown=await api("/v3/refunds?payment_id="+encodeURIComponent(s.charge));
+   if(!Array.isArray(records)||records.length>100)return "unavailable";
+   const matching=records.filter(r=>r&&typeof r==="object"&&r.reference_id==="loxada-test-anime-refund-"+refund);
+   if(matching.length===0)return "not-found";
+   if(matching.length!==1||typeof matching[0].refund_id!=="string"||!refundPattern.test(matching[0].refund_id))return "unavailable";
+   providerRefund=matching[0].refund_id;
+  }
+  // Independently re-read the exact record, not just list summary.
   const r=await api("/v3/refunds/"+providerRefund);
   if(r.refund_id!==providerRefund||r.reference_id!=="loxada-test-anime-refund-"+refund||r.payment_id!==s.charge||r.currency!=="PHP"||r.channel_code!=="GCASH"||amount(r.amount)!==s.amount_centavos)return "unavailable";
   if(r.status==="PENDING")return "pending";
