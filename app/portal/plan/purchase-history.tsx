@@ -1,7 +1,7 @@
 import {randomUUID} from "node:crypto";
 import Link from "next/link";
 import SubmitButton from "@/app/components/feedback/submit-button";
-import {payMongoCheckoutReady} from "@/lib/payments/paymongo";
+import {checkoutReady} from "@/lib/payments/checkout";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {payForPeriod,requestPeriodRefund} from "./actions";
 
@@ -19,7 +19,7 @@ export default async function PurchaseHistory({actor,activeUntil,planState,page}
   const now=Date.now(), start=Math.max(now,activeUntil?Date.parse(activeUntil):now), end=start+30*86400000;
   return <>
     {queued&&<section className="sr-card"><h2>Scheduled renewal</h2><p>{format(queued)} – {format(new Date(Date.parse(queued)+30*86400000))} PHT</p></section>}
-    {!queued&&planState!=="unavailable"&&payMongoCheckoutReady()&&<section className="sr-card"><h2>{activeUntil?"Renew for ₱200":"Buy 30 days for ₱200"}</h2>
+    {!queued&&planState!=="unavailable"&&checkoutReady()&&<section className="sr-card"><h2>{activeUntil?"Renew for ₱200":"Buy 30 days for ₱200"}</h2>
       <p>Expected access from {format(new Date(start))} to {format(new Date(end))} PHT. Payment confirmation sets the final dates.</p>
       <form action={payForPeriod}><input type="hidden" name="requestKey" value={randomUUID()}/><SubmitButton pendingLabel="Opening checkout…">Continue to pay ₱200</SubmitButton></form>
     </section>}
