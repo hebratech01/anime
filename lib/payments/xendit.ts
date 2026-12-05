@@ -75,7 +75,7 @@ export async function verifyXenditCapture(paymentId:string,ref:string){
 }
 
 // Recover only a bound checkout owned by the current subscriber. No create/cancel or refund call.
-export async function recoverXenditPlanPayment(actor:string,purchase:string):Promise<"updated"|"pending"|"unavailable">{
+export async function recoverXenditPlanPayment(actor:string,purchase:string):Promise<"updated"|"pending"|"ended"|"unavailable">{
  if(!xenditSandboxReady()||!uuid.test(actor)||!uuid.test(purchase))return "unavailable";
  const db=createAdminClient();if(!db)return "unavailable";
  try{
@@ -86,7 +86,9 @@ export async function recoverXenditPlanPayment(actor:string,purchase:string):Pro
   if(s.state!=="pending"||typeof s.request_id!=="string"||!requestIdPattern.test(s.request_id)||s.amount_centavos!==20000)return "unavailable";
   const r=await api("/v3/payment_requests/"+s.request_id);
   if(r.payment_request_id!==s.request_id||r.reference_id!==reference(purchase)||r.type!=="PAY"||r.country!=="PH"||r.currency!=="PHP"||r.channel_code!=="GCASH"||r.capture_method!=="AUTOMATIC"||amount(r.request_amount)!==s.amount_centavos)return "unavailable";
-  if(["REQUIRES_ACTION","PENDING"].includes(r.status))return "pending";
+  if(["REQUIRES_ACTION","PENDING","ACCEPTING_PAYMENTS","AUTHORIZED"].includes(r.status))return "pending";
+  // Provider request status only: do not clear claims, release stock or create another checkout.
+  if(["FAILED","EXPIRED","CANCELED"].includes(r.status))return "ended";
   if(r.status!=="SUCCEEDED"||typeof r.latest_payment_id!=="string"||!paymentIdPattern.test(r.latest_payment_id))return "unavailable";
   const p=await verifyXenditCapture(r.latest_payment_id,reference(purchase));
   if(p.orderId!==purchase||p.centavos!==s.amount_centavos)return "unavailable";
