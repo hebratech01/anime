@@ -40,6 +40,7 @@ begin
  when l.request_id is not null then 'renewal_review'
  when not anime_playback.clearance_source_current(r.item_id,r.revision) then 'source_hold'
  when commercial_work.cancellation_state(r.id) is not null then 'contract_hold'
+ when r.stage='license' and (coalesce(v.fields->>'territories','') !~ '^ *[A-Z]{2}( *, *[A-Z]{2})* *$' or coalesce(v.fields->>'valid_from','') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' or coalesce(v.fields->>'valid_until','') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$') then 'scope_review'
  when actor in (r.requested_by,d.submitted_by) or not commercial_work.allowed(actor,'rights') then 'independent_review'
  else 'ready' end as state,
  x.id as clearance_id
@@ -94,7 +95,7 @@ begin
  or p_duration is null or p_duration not between 1 and 86400
  or p_countries is null or cardinality(p_countries) not between 1 and 100
  or exists(select 1 from unnest(p_countries) x where x is null or x !~ '^[A-Z]{2}$')
- or p_from is null or p_until is null or p_until<=greatest(p_from,statement_timestamp())
+ or p_from is null or p_until is null or not isfinite(p_from) or not isfinite(p_until) or p_until<=greatest(p_from,statement_timestamp())
  or exists(select 1 from unnest(array[p_rights,p_qc,p_web,p_service,p_scope]) x where length(btrim(coalesce(x,''))) not between 1 and 300)
  then raise exception 'Invalid verified release evidence';end if;
  select array_agg(distinct x order by x) into normalized from unnest(p_countries) x;
@@ -102,7 +103,7 @@ begin
  if r.stage='license' then
   -- Only unambiguous country codes are supported by this normal lane.
   -- Free-text territories require separate reviewed operator intake, never assumed worldwide.
-  if coalesce(v.fields->>'territories','') !~ '^ *[A-Z]{2}( *, *[A-Z]{2})* *$' then raise exception 'Territory mapping needs separate review';end if;
+  if coalesce(v.fields->>'territories','') !~ '^ *[A-Z]{2}( *, *[A-Z]{2})* *$' or coalesce(v.fields->>'valid_from','') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' or coalesce(v.fields->>'valid_until','') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then raise exception 'Territory and rights dates need separate review';end if;
   offered:=regexp_split_to_array(btrim(v.fields->>'territories'),' *, *');
   if not normalized <@ offered
   or p_from < ((v.fields->>'valid_from')::date::timestamp at time zone 'Asia/Manila')
@@ -112,6 +113,8 @@ begin
  key:=btrim(p_title_key);
  -- One title mapping per source item; don't silently relabel an existing title.
  perform pg_advisory_xact_lock(hashtextextended(i.id::text,9182));
+ perform pg_advisory_xact_lock(hashtextextended('anime/title/'||key,9183));
+ perform pg_advisory_xact_lock(hashtextextended('anime/media/'||p_path,9183));
  if exists(select 1 from anime_playback.release_clearances x where x.item_id=i.id and x.title_key<>key)
  then raise exception 'Existing source title mapping differs';end if;
  if exists(select 1 from anime_playback.release_clearances x where x.title_key=key and x.title<>v.title)
@@ -120,7 +123,7 @@ begin
  select * into strict obj from storage.objects o where o.bucket_id='anime-licensed-media'
  and o.name=p_path and o.archived_at is null and not coalesce(o.is_delete_marker,false)
  and o.version is not null and o.metadata->>'mimetype'='video/mp4'
- and (o.metadata->>'size') ~ '^[1-9][0-9]*$';
+ and (o.metadata->>'size') ~ '^[1-9][0-9]*$' for share of o;
  if not exists(select 1 from storage.buckets b where b.id=obj.bucket_id and not b.public)
  then raise exception 'Private approved media required';end if;
  if exists(select 1 from anime_playback.release_clearances x where x.version_key=d.subject_ref or x.object_path=obj.name)

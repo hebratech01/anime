@@ -5,7 +5,7 @@ import {uuid,pageNumber} from "@/lib/portal/content-operations";
 import {recordClearance} from "./actions";
 import "@/app/components/commercial.css";
 type Row={delivery_id:string;request_id:string;item_id:string;revision:number;stage:string;title:string;version_key:string;contract_ref:string;acceptance_ref:string;state:string;clearance_id:string|null};
-const states:Record<string,string>={ready:"Ready for rights review",cleared:"Clearance recorded",renewal_review:"Renewal review required",source_hold:"Supplier or submission needs review",contract_hold:"Contract held",independent_review:"Awaiting independent rights reviewer"};
+const states:Record<string,string>={ready:"Ready for rights review",cleared:"Clearance recorded",renewal_review:"Renewal review required",source_hold:"Supplier or submission needs review",contract_hold:"Contract held",scope_review:"Territory or rights dates need separate review",independent_review:"Awaiting independent rights reviewer"};
 export default async function Page({searchParams}:{searchParams:Promise<{delivery?:string;page?:string;result?:string}>}){
  await requireAdmin();const q=await searchParams,delivery=uuid(q.delivery),p=pageNumber(q.page);
  const db=await createClient(),r=await db.rpc("anime_clearance_intake_queue",{p_page:p,p_delivery:delivery});
