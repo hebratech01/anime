@@ -1,3 +1,4 @@
+import CustomerActivity from "./customer-activity";
 import { headers } from "next/headers";
 import SubscriberNav from "./subscriber-nav";
 import Form from "next/form";
@@ -32,6 +33,7 @@ export default async function CustomerCatalog({ id, displayName, query, page }: 
   return <main className="sr-shell sp-panel an-viewer" data-dept={departmentId}>
     <SubscriberNav current="watch"/>
     <header className="sr-top"><div><p className="sr-kicker">{departmentName}</p><h1>Watch</h1><p>{displayName}</p></div></header>
+    <CustomerActivity/>
     {continued.length>0&&<section className="sr-card"><h2>Continue watching</h2><ul className="sr-list">{continued.map(r=><li key={r.id} className="sr-list-item"><Link prefetch={false} href={`/watch/${r.id}`}>{r.title} · S{r.season} E{r.episode}</Link></li>)}</ul></section>}
     <section className="sr-card" aria-labelledby="browse">
       <h2 id="browse">{catalogConfig.label}</h2>
