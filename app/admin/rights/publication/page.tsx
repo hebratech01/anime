@@ -12,7 +12,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{page?:s
  const staff=await requireAdmin(),q=await searchParams,p=pageNumber(q.page);
  const r=await createAdminClient()?.rpc("anime_release_queue",{p_staff:staff.id,p_page:p});
  const rows:Release[]|null=r&&!r.error&&Array.isArray(r.data)?r.data:null;
- return <main className="commercial settlement"><nav><Link href="/admin/contracts">Contracts</Link> · <Link href="/admin/rights">Rights monitoring</Link> / Publication</nav>
+ return <main className="commercial settlement"><nav><Link href="/admin/contracts">Contracts</Link> · <Link href="/admin/rights">Rights monitoring</Link> · <Link href="/admin/rights/clearance">Media clearance</Link> / Publication</nav>
  <header><h1>Episode publication</h1><p>Schedule cleared, accepted episode versions or withdraw an existing release.</p></header>
  {q.result&&<p role={q.result==="saved"?"status":"alert"}>{q.result==="saved"?"Publication decision recorded.":"Could not record the decision. Check the current clearance, media and release window."}</p>}
  {!rows?<p role="alert">Publication records are unavailable.</p>:!rows.length?<section><p>No cleared episodes on this page.</p><Link href="/admin/contracts">Review contracted deliveries</Link></section>:rows.slice(0,25).map(x=><article key={x.id}>
