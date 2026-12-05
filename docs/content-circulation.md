@@ -13,3 +13,7 @@ A new clearance page links the exact accepted delivery from contracts to existin
 
 ### Verification refinement
 Unstructured license territory/date evidence is flagged before the action is offered, and the pending writer rejects nonfinite rights windows. Title-key and media-path locks serialize new intake across different contract sources; the exact active Storage object is locked during intake. Existing scheduling and playback recheck object identity. This does not imply byte-level QC, real media ingest, legal grant validation or positive authenticated acceptance has run. The SQL remains pending.
+
+
+## 2026-12-05 · Installed in the existing development database
+The user clarified all four current Supabase projects are development/school-demonstration environments, with no real customer data; a second isolated database is not a prerequisite. The exact SQL above was installed using the migration API and verified in the installed ledger as `20261205142448_accepted_media_clearance.sql`. The repository now uses that actual migration version (no duplicate pending file). Earlier pending/isolated wording describes the previous state. Private tables have RLS, no anonymous SELECT and no authenticated direct INSERT; new RPCs grant authenticated execution, not anonymous execution. Role checks still apply. Positive full transaction acceptance and deployed UI verification remain outstanding. Do not assume this is a real-user-ready production release, or reset data until requested.
