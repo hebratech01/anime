@@ -98,11 +98,11 @@ begin
  if tg_op='INSERT' then
  if new.state in ('approved','confirmed') and new.reason in ('duplicate','ineligible') then
  select * into strict c from anime_billing.charges where id=new.charge_id;
- if not c.applied and c.currency='PHP' then raise exception 'Requested refund and exact authorization required';end if;end if;
+ if not c.applied and c.currency='PHP' and not exists(select 1 from anime_billing.refunds r where r.charge_id=new.charge_id) then raise exception 'Requested refund and exact authorization required';end if;end if;
  return new;end if;
  select * into strict c from anime_billing.charges where id=old.charge_id;
  select * into x from commercial_work.refund_execution where source_key=old.id::text;
- needs_owner:=x.command_id is not null or (old.state='requested' and old.reason in ('duplicate','ineligible')
+ needs_owner:=x.command_id is not null or (old.state='requested' and new.state in ('approved','confirmed') and (old.reason in ('duplicate','ineligible') or new.reason in ('duplicate','ineligible'))
  and not c.applied and c.currency='PHP' and not anime_billing.routine_refund_eligible(old.id));
  if not needs_owner then return new;end if;
  if new.id is distinct from old.id or new.charge_id is distinct from old.charge_id or new.amount is distinct from old.amount or new.reason is distinct from old.reason then raise exception 'Exceptional refund identity and amount immutable';end if;
