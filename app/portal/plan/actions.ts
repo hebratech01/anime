@@ -4,6 +4,7 @@ import {revalidatePath} from "next/cache";
 import {requirePortal} from "@/lib/auth/authorization";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {checkoutReady,startCheckout} from "@/lib/payments/checkout";
+import {recoverXenditPlanPayment} from "@/lib/payments/xendit";
 
 const plan="/portal/plan";
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -31,4 +32,14 @@ export async function requestPeriodRefund(form:FormData) {
   if(result?.error||!result?.data)redirect(plan+"?notice=unavailable");
   revalidatePath(plan);
   redirect(plan+"?notice=refund-requested");
+}
+
+export async function checkPlanPayment(form:FormData){
+ const {user,account}=await requirePortal();
+ if(account.account_type!=="subscriber")redirect("/portal");
+ const purchase=form.get("purchase");
+ if(typeof purchase!=="string"||!uuid.test(purchase))redirect(plan+"?notice=payment-unavailable");
+ const result=await recoverXenditPlanPayment(user.id,purchase.toLowerCase());
+ revalidatePath(plan);
+ redirect(plan+"?notice="+(result==="updated"?"payment-updated":result==="pending"?"payment-pending":"payment-unavailable"));
 }

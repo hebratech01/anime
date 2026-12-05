@@ -3,7 +3,8 @@ import Link from "next/link";
 import SubmitButton from "@/app/components/feedback/submit-button";
 import {checkoutReady} from "@/lib/payments/checkout";
 import {createAdminClient} from "@/lib/supabase/admin";
-import {payForPeriod,requestPeriodRefund} from "./actions";
+import {payForPeriod,requestPeriodRefund,checkPlanPayment} from "./actions";
+import {xenditSandboxReady} from "@/lib/payments/xendit";
 
 type Refund={reason:string;state:string;amount:number;currency:string};
 type Receipt={purchase_id:string;state:string;activated_at:string|null;ends_at:string|null;terminated_at:string|null;
@@ -27,6 +28,7 @@ export default async function PurchaseHistory({actor,activeUntil,planState,page}
       {items.length===0?<p>No purchases on this page.</p>:<ul className="sr-list">{items.slice(0,12).map(p=><li key={p.purchase_id} className="sr-list-item"><div>
         <strong>{p.state==="paid"&&p.amount&&p.currency?money(p.amount,p.currency)+" paid":p.state==="refund_due"?"Payment awaiting refund review":p.state==="closed"?"Purchase closed":"Awaiting confirmed payment"}</strong>
         <small>Purchase {p.purchase_id}</small>
+        {p.state==="pending"&&xenditSandboxReady()&&<form action={checkPlanPayment} className="an-check-payment"><input type="hidden" name="purchase" value={p.purchase_id}/><SubmitButton pendingLabel="Checking payment…">Check payment status</SubmitButton></form>}
         {p.activated_at&&p.ends_at&&<small>Receipt period · {format(p.activated_at)} – {format(p.ends_at)} PHT</small>}
         {p.refunds.map((r,i)=><small key={i}>{status[r.state]??"Refund under review"} · {money(r.amount,r.currency)}</small>)}
         {p.activated_at&&Date.parse(p.activated_at)>now&&!p.terminated_at&&p.refunds.every(r=>r.reason!=="unused_future")&&<form action={requestPeriodRefund}>
