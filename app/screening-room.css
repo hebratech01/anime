@@ -102,3 +102,30 @@ body { background:var(--cinema-bg); color:var(--cinema-ink); font-family:system-
 .an-entry-panel .an-password-help{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .9rem;}
 .an-entry-panel .an-password-help .portal-link-button{margin:0;padding:.5rem 0;}
 .an-entry-panel .an-password-help small{color:var(--cinema-muted);}
+
+/* Studio: horizontal mode navigation. Viewer: compact bottom navigation and plan/account grid. */
+.an-app{display:block;min-width:0}
+.an-app .an-studio-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px clamp(12px,4vw,44px)}
+.an-app .an-studio-nav a{min-height:44px;display:flex;align-items:center}
+.an-app .an-app-children{width:100%;max-width:1440px;margin:0 auto;min-width:0;padding:clamp(14px,3vw,40px)}
+.an-app .an-app-top{gap:12px}
+.anime-customer-nav{align-items:center;gap:12px}
+.anime-customer-nav>a,.anime-customer-nav summary{display:flex;gap:8px;min-height:44px;align-items:center}
+.anime-customer-nav svg{flex:none}
+.anime-customer-nav .viewer-account-menu{position:absolute;right:0;top:100%;z-index:10;background:#25212a;color:#fff;border:1px solid #665574;border-radius:8px;padding:10px;min-width:12rem;max-width:calc(100vw - 24px);display:grid;gap:10px}
+.anime-customer-nav details form{position:static;padding:0;background:none;border:0}
+.anime-customer-nav .viewer-account-menu a{display:flex;min-height:44px;align-items:center;color:#f0dbff}
+.anime-customer-nav .viewer-account-menu button{width:100%}
+.an-plan-grid{display:grid;gap:12px;min-width:0}
+.an-plan-grid>section{min-width:0;margin:0;overflow-wrap:anywhere}
+.an-access-status{display:inline-block;font-size:1.45rem;line-height:1.2;color:#d7efbd;margin:6px 0 10px}
+.an-access-dates{display:grid;gap:10px;margin:0}.an-access-dates dt{font-size:.8rem;color:var(--cinema-muted,#ccc)}.an-access-dates dd{margin:3px 0 0;font-weight:650}
+.an-plan-renew form button{min-height:48px;width:100%}
+.an-plan .sr-list-item small{overflow-wrap:anywhere}
+.an-show-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;padding:0;list-style:none}
+.an-show-grid>.sr-list-item{background:var(--cinema-surface,#24242a);border:1px solid var(--cinema-edge,#4e4e57);border-radius:8px;min-width:0;margin:0;padding:14px}
+.an-show-grid a{min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
+@media(min-width:1000px){.sr-shell.an-plan,.sr-shell.an-viewer{width:min(100%,1320px);max-width:1320px}.an-plan-grid{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:auto auto;align-items:start;gap:18px}.an-plan-access{grid-column:1;grid-row:1}.an-plan-renew{grid-column:1;grid-row:2}.an-plan-receipts{grid-column:2;grid-row:1/span 2}.an-plan-periods{grid-column:1/-1}}
+@media(max-width:799px){.an-app .an-studio-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 12px;gap:5px}.an-app .an-studio-nav a{white-space:normal;justify-content:center;text-align:center;font-size:.84rem}.an-app .an-studio-nav a:first-child{grid-column:1/-1}.an-app .an-app-children{padding:12px}.an-app .film-desk{padding:0}}
+@media(max-width:599px){.sr-shell.an-plan,.sr-shell.an-viewer{padding:12px 12px calc(90px + env(safe-area-inset-bottom));width:100%;max-width:100%}.anime-customer-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:5px 8px calc(5px + env(safe-area-inset-bottom));background:#17191c;border-top:1px solid #494450;border-bottom:0;gap:4px}.anime-customer-nav>a,.anime-customer-nav summary{min-height:56px;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:.8rem;padding:4px;color:#eee6fa;border-radius:6px}.anime-customer-nav>a[aria-current]{border:0;background:#332943;color:#f4e4ff}.anime-customer-nav details{margin:0;min-width:0}.anime-customer-nav .viewer-account-menu{top:auto;bottom:100%;right:0}.an-plan .sr-top,.an-viewer .sr-top{padding:12px 0!important}.an-plan .sr-top h1,.an-viewer .sr-top h1{font-size:2rem!important}.an-plan-grid>section{padding:14px}.an-show-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.an-show-grid>.sr-list-item{padding:11px}.an-show-grid a{font-size:.9rem}.an-plan .sr-pages a{min-height:44px;display:inline-flex;align-items:center}}
+@media(max-height:450px) and (max-width:899px){.anime-customer-nav{position:static}.sr-shell.an-plan,.sr-shell.an-viewer{padding-bottom:20px}.anime-customer-nav .viewer-account-menu{bottom:auto;top:100%}}

@@ -14,16 +14,16 @@ const money=(amount:number,currency:string)=>new Intl.NumberFormat("en-PH",{styl
 const status:Record<string,string>={requested:"Refund under review",approved:"Refund approved · Payment pending",confirmed:"Refund confirmed",declined:"Refund declined"};
 export default async function PurchaseHistory({actor,activeUntil,planState,page}:{actor:string;activeUntil:string|null;planState:string;page:number}) {
   const result=await createAdminClient()?.rpc("anime_plan_receipts",{p_actor:actor,p_page:page});
-  if(!result?.data||result.error)return <section className="sr-card"><h2>Receipts</h2><p role="status">Payment history is unavailable.</p></section>;
+  if(!result?.data||result.error)return <section className="sr-card an-plan-receipts"><h2>Receipts</h2><p role="status">Payment history is unavailable.</p></section>;
   const {queued,items}=result.data as {queued:string|null;items:Receipt[]};
   const now=Date.now(), start=Math.max(now,activeUntil?Date.parse(activeUntil):now), end=start+30*86400000;
   return <>
-    {queued&&<section className="sr-card"><h2>Scheduled renewal</h2><p>{format(queued)} – {format(new Date(Date.parse(queued)+30*86400000))} PHT</p></section>}
-    {!queued&&planState!=="unavailable"&&checkoutReady()&&<section className="sr-card"><h2>{activeUntil?"Renew for ₱200":"Buy 30 days for ₱200"}</h2>
+    {queued&&<section className="sr-card an-plan-renew"><h2>Scheduled renewal</h2><p>{format(queued)} – {format(new Date(Date.parse(queued)+30*86400000))} PHT</p></section>}
+    {!queued&&planState!=="unavailable"&&checkoutReady()&&<section className="sr-card an-plan-renew"><h2>{activeUntil?"Renew for ₱200":"Buy 30 days for ₱200"}</h2>
       <p>Expected access from {format(new Date(start))} to {format(new Date(end))} PHT. Payment confirmation sets the final dates.</p>
       <form action={payForPeriod}><input type="hidden" name="requestKey" value={randomUUID()}/><SubmitButton pendingLabel="Opening checkout…">Continue to pay ₱200</SubmitButton></form>
     </section>}
-    <section className="sr-card"><h2>Purchases and refunds</h2>
+    <section className="sr-card an-plan-receipts"><h2>Purchases and refunds</h2>
       {items.length===0?<p>No purchases on this page.</p>:<ul className="sr-list">{items.slice(0,12).map(p=><li key={p.purchase_id} className="sr-list-item"><div>
         <strong>{p.state==="paid"&&p.amount&&p.currency?money(p.amount,p.currency)+" paid":p.state==="refund_due"?"Payment awaiting refund review":p.state==="closed"?"Purchase closed":"Awaiting confirmed payment"}</strong>
         <small>Purchase {p.purchase_id}</small>

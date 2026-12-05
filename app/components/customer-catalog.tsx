@@ -33,8 +33,7 @@ export default async function CustomerCatalog({ id, displayName, query, page }: 
   return <main className="sr-shell sp-panel an-viewer" data-dept={departmentId}>
     <SubscriberNav current="watch"/>
     <header className="sr-top"><div><p className="sr-kicker">{departmentName}</p><h1>Watch</h1><p>{displayName}</p></div></header>
-    <CustomerActivity/>
-    {continued.length>0&&<section className="sr-card"><h2>Continue watching</h2><ul className="sr-list">{continued.map(r=><li key={r.id} className="sr-list-item"><Link prefetch={false} href={`/watch/${r.id}`}>{r.title} · S{r.season} E{r.episode}</Link></li>)}</ul></section>}
+    {continued.length>0&&<section className="sr-card an-resume"><h2>Continue watching</h2><ul className="sr-list an-show-grid">{continued.map(r=><li key={r.id} className="sr-list-item"><Link prefetch={false} href={`/watch/${r.id}`}>{r.title} · S{r.season} E{r.episode}</Link></li>)}</ul></section>}
     <section className="sr-card" aria-labelledby="browse">
       <h2 id="browse">{catalogConfig.label}</h2>
       <Form action="/portal" className="sr-filter">
@@ -44,7 +43,7 @@ export default async function CustomerCatalog({ id, displayName, query, page }: 
       </Form>
       {!data ? <p className="sr-alert" role="status">{catalogConfig.error}</p>
         : !items.length ? <p role="status">{current > 1 ? "There are no more results." : search ? "No matching results." : catalogConfig.empty}</p> : null}
-      <ul className="sr-list">{items.map(entry => <li key={entry.id} className="sr-list-item">
+      <ul className="sr-list an-show-grid">{items.map(entry => <li key={entry.id} className="sr-list-item">
         <div><strong><Link prefetch={false} href={`/watch/${entry.id}`}>{entry.title}</Link></strong><small>{entry.label}{entry.price !== undefined ? " · " + pesos.format(entry.price/100) : ""}</small></div>
       </li>)}</ul>
       <p className="sr-note">{catalogConfig.action}</p>
@@ -53,6 +52,6 @@ export default async function CustomerCatalog({ id, displayName, query, page }: 
         <span>Page {current}</span>
         {canAdvance ? <Link href={pageHref(current + 1)}>Next</Link> : null}
       </nav> : null}
-    </section>
+    </section><CustomerActivity/>
   </main>;
 }

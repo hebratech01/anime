@@ -16,15 +16,15 @@ export default async function PlanPage({searchParams}:{searchParams:Promise<{pag
   const page=/^[1-9]\d{0,4}$/.test(query.page??"")?Number(query.page):1;
   const result=await createAdminClient()?.rpc("anime_my_plan",{p_actor:user.id,p_page:page});
   const data:Plan|null=result?.error?null:result?.data??null;
-  return <main className="sr-shell sp-panel" data-dept="anime"><SubscriberNav current="plan"/><header className="sr-top"><div><h1>My plan</h1><p>₱200 · 30 days of prepaid access</p></div></header>
+  return <main className="sr-shell sp-panel an-plan" data-dept="anime"><SubscriberNav current="plan"/><header className="sr-top"><div><h1>My plan</h1><p>₱200 · 30 days of prepaid access</p></div></header>
     {query.notice&&<p className="sr-alert" role="status">{query.notice==="refund-requested"?"Your refund request is under review.":query.notice==="pending"?"Payment is pending verification. Return here to check the same purchase.":"This action is unavailable. Check your current plan."}</p>}
-    <section className="sr-card"><h2>Current access</h2>
-    {data?.state==="active"&&data.from&&data.until?<p>Active from {format(data.from)} through {format(data.until)} PHT.</p>:
+    <div className="an-plan-grid"><section className="sr-card an-plan-access"><h2>Current access</h2>
+    {data?.state==="active"&&data.from&&data.until?<><strong className="an-access-status">Active</strong><dl className="an-access-dates"><div><dt>Started</dt><dd>{format(data.from)} PHT</dd></div><div><dt>Access until</dt><dd>{format(data.until)} PHT</dd></div></dl></>:
       <p role="status">{data?.state==="inactive"?"No active paid period.":"Plan status is unavailable."}</p>}</section>
     <PurchaseHistory actor={user.id} activeUntil={data?.until??null} planState={data?.state??"unavailable"} page={/^[1-9]\d{0,4}$/.test(query.receipts??"")?Number(query.receipts):1}/>
-    <section className="sr-card"><h2>Paid periods</h2>
+    <section className="sr-card an-plan-periods"><h2>Paid periods</h2>
     {!data?<p role="status">Paid history is unavailable.</p>:data.periods.length===0?<p>{page===1?"No verified paid periods yet.":"No more paid periods."}</p>:
       <ul className="sr-list">{data.periods.slice(0,12).map(p=><li key={p.number} className="sr-list-item"><div><strong>{p.number===1?"First paid period":"Paid renewal"}</strong><small>{format(p.from)} – {format(p.until)} PHT{p.endedEarly?" · Ended early":""}</small></div></li>)}</ul>}
-    <nav className="sr-pages" aria-label="Paid period history">{page>1&&<Link href={"/portal/plan?page="+(page-1)}>Previous</Link>}{data&&data.periods.length>12&&<Link href={"/portal/plan?page="+(page+1)}>Next</Link>}</nav></section>
+    <nav className="sr-pages" aria-label="Paid period history">{page>1&&<Link href={"/portal/plan?page="+(page-1)}>Previous</Link>}{data&&data.periods.length>12&&<Link href={"/portal/plan?page="+(page+1)}>Next</Link>}</nav></section></div>
   </main>;
 }

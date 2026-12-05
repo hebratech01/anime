@@ -8,8 +8,7 @@ export default async function AnimeLayout({children}:{children:React.ReactNode})
    <header className="an-app-top"><strong>LOXADA <span>/ ANIME</span></strong>
      <div className="an-user"><div><b title={user.email}>{username}</b><small>Department Admin</small></div><form action={signOut}><button type="submit">Log out</button></form></div>
    </header>
-   <aside className="anime-sidebar"><nav className="an-app-nav" aria-label="Anime navigation"><SectionLinks homeLabel="Home"/></nav></aside>
-   <details className="anime-mobile-menu"><summary>Menu</summary><nav className="an-app-nav" aria-label="Anime navigation"><SectionLinks homeLabel="Home"/></nav></details>
+   <nav className="an-app-nav an-studio-nav" aria-label="Anime navigation"><SectionLinks homeLabel="Control room"/></nav>
    <section className="an-app-children"><SupplierTabs/><AnalyticsTabs/>{children}</section>
  </div>;
 }
