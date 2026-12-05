@@ -27,7 +27,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{view?:s
  const href=(v:View,p=1)=>route+"?"+new URLSearchParams({view:v,page:String(p)});
  const db=await createClient();const {data,error}=await db.rpc("anime_refund_workspace",{p_view:view,p_page:page});
  const w:Data|null=!error&&data?.summary&&Array.isArray(data.rows)?data:null;
- return <main className="commercial settlement"><header><h1>Subscriber refunds</h1><p>Review subscription refund requests and confirmed payments.</p></header>
+ return <main className="commercial settlement"><header><h1>Subscriber refunds</h1><p>Review subscription refund requests and confirmed payments.</p><Link href="/admin/refund-exceptions">Exceptional payment review →</Link></header>
  {q.result&&<p role={q.result==="saved"?"status":"alert"}>{q.result==="saved"?"Review recorded.":"Could not record the review. Check current eligibility and authority."}</p>}
  {!w?<p role="alert">Refund records unavailable.</p>:<>
  <nav className="settlement-filters" aria-label="Refund status">{(Object.keys(views) as View[]).map(v=><Link href={href(v)} key={v} aria-current={view===v?"page":undefined}>{views[v]} · {w.summary[v]}</Link>)}</nav>
