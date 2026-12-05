@@ -1,5 +1,5 @@
 import WorkspaceSwitch from "./workspace-switch";
-import Link from "next/link";
+import Link from "@/app/components/workspace-link";
 import {PlayCircle,CalendarDays,UserRound} from "lucide-react";
 import { signOut } from "@/app/actions/auth";
 import SubmitButton from "@/app/components/feedback/submit-button";

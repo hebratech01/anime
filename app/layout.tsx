@@ -5,6 +5,7 @@ import "./anime-console.css";
 import "./admin/workspace.css";
 import "./supplier-relationship.css";
 import "./screening-room.css";
+import "./workspace-quality.css";
 export const metadata:Metadata={
  title:"Loxada | Anime",
  description:"Anime department account portal",
