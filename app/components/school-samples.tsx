@@ -1,13 +1,17 @@
 import {createClient} from "@/lib/supabase/server";
 import "./school-samples.css";
-type Sample={id:string;title:string;summary:string;slug:string;kind:string;content:unknown};
+import AnimeArtwork from "./anime-artwork";
+import type { Presentation } from "@/lib/portal/artwork";
+type Sample={id:string;title:string;summary:string;slug:string;kind:string;content:unknown;presentation?:Presentation|null};
 export default async function SchoolSamples({search}:{search:string}){
  const db=await createClient();
  const {data,error}=await db.rpc("school_customer_samples",{p_query:search});
  if(error||!Array.isArray(data)||!data.length)return null;
  const rows=data as Sample[];
  return <section className="sr-card school-samples" aria-label="School demo previews"><header><p className="school-tag">School demonstration · Free preview</p><h2>Animated concept preview</h2><p>Original teaser artwork, separate from subscription playback. Not a commercial release.</p></header>
- {rows.map(s=><article key={s.id}><h3>{s.title}</h3><p>{s.summary}</p><Preview sample={s}/></article>)}</section>;
+ {rows.map(s=><article key={s.id}><h3>{s.title}</h3>
+ <AnimeArtwork asset={s.presentation?.thumbnail ?? s.presentation?.poster}/>
+ {s.presentation?.genre&&<small>{s.presentation.genre}</small>}<p>{s.presentation?.synopsis ?? s.summary}</p><Preview sample={s}/></article>)}</section>;
 }
 function Preview({sample}:{sample:Sample}){
  const c=sample.content as {scene?:string;caption?:string}|null;

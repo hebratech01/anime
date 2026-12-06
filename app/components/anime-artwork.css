@@ -1,0 +1,9 @@
+.anime-artwork { margin: 0; max-width: 44rem; }
+.anime-artwork img { display: block; width: 100%; height: auto; border-radius: .65rem; background: #111827; }
+.anime-artwork figcaption { font-size: .8rem; margin-block-start: .25rem; }
+.anime-artwork-card { max-width: 15rem; }
+.anime-artwork-editor form { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; }
+.anime-artwork-editor label { display: grid; gap: .25rem; }
+.anime-artwork-editor textarea { min-height: 5rem; width: min(25rem, 75vw); }
+.anime-artwork-choices { display: flex; flex-wrap: wrap; gap: 1rem; padding: 0; list-style: none; }
+.anime-artwork-editor .anime-artwork { width: 10rem; }

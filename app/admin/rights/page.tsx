@@ -21,7 +21,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{window?
  const href=(s:Filter,p=1,w=window)=>"/admin/rights?"+new URLSearchParams({status:s,page:String(p),window:String(w)});
  const db=await createClient();const {data,error}=await db.rpc("anime_rights_workspace",{p_window:window,p_status:status,p_page:page});
  const w:Data|null=!error&&data?.summary&&Array.isArray(data.rows)?data:null;
- return <main className="commercial settlement"><nav><Link href="/admin/contracts">Contracts</Link> · <Link href="/admin/rights/publication">Episode publication</Link> / Rights</nav>
+ return <main className="commercial settlement"><nav><Link href="/admin/contracts">Contracts</Link> · <Link href="/admin/rights/publication">Episode publication</Link> · <Link href="/admin/rights/artwork">Artwork</Link> / Rights</nav>
  <header><h1>Rights monitoring</h1><p>Episode clearance terms, publication windows and renewal status.</p></header>
  <nav className="settlement-filters" aria-label="Expiry horizon">{[7,30,60,90].map(n=><Link key={n} href={href(status,1,n)} aria-current={n===window?"page":undefined}>{n} days</Link>)}</nav>
  {!w?<p role="alert">Rights records unavailable.</p>:<>

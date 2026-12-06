@@ -1,3 +1,5 @@
+import AnimeArtwork from "./anime-artwork";
+import type { ListingPresentation } from "@/lib/portal/artwork";
 import CustomerActivity from "./customer-activity";
 import SchoolSamples from "./school-samples";
 import { headers } from "next/headers";
@@ -27,6 +29,8 @@ export default async function CustomerCatalog({ id, displayName, query, page }: 
   const continued:Continue[]=recent?.data??[];
   const data: Result | null = response?.error || !Array.isArray(response?.data?.items) ? null : response.data;
   const items = data?.items.slice(0,24) ?? [];
+  const artResult = items.length ? await client?.rpc("anime_listing_presentation",{p_listings:items.map(item => item.id)}) : null;
+  const presentation: Record<string,ListingPresentation> = !artResult?.error && artResult?.data ? artResult.data : {};
   const canAdvance = (data?.items.length ?? 0) > 24;
   const pageHref = (pageNumber: number) => "/portal?" + new URLSearchParams({ q: search, page: String(pageNumber) });
 
@@ -46,6 +50,7 @@ export default async function CustomerCatalog({ id, displayName, query, page }: 
       {!data ? <p className="sr-alert" role="status">{catalogConfig.error}</p>
         : !items.length ? <p role="status">{current > 1 ? "There are no more results." : search ? "No matching results." : catalogConfig.empty}</p> : null}
       <ul className="sr-list an-show-grid">{items.map(entry => <li key={entry.id} className="sr-list-item">
+        <AnimeArtwork asset={presentation[entry.id]?.title?.thumbnail ?? presentation[entry.id]?.episode?.thumbnail} className="anime-artwork-card"/>
         <div><strong><Link prefetch={false} href={`/watch/${entry.id}`}>{entry.title}</Link></strong><small>{entry.label}{entry.price !== undefined ? " · " + pesos.format(entry.price/100) : ""}</small></div>
       </li>)}</ul>
       <p className="sr-note">{catalogConfig.action}</p>
