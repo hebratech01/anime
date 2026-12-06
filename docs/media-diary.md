@@ -13,3 +13,5 @@ The user supplied direction to create a replacement classroom short. Generated a
 Glass Ferry S01E01 is scheduled for Philippine subscribers with an active plan from 13 December 2026 at 00:00 PHT until 13 March 2027 at 00:00 PHT (exclusive), within the existing offered term. Listing `d903efb7-bdfb-4b96-ab39-d0b5ea209009` links to the reviewed file version. The current rights check correctly denies early playback. Verified zero viewing attempts from setup.
 
 Production `df32ac6a8e759774d63938313db978bfcb7c70a4` from `second` reached READY as `dpl_6b1z6QwckazX87PPQ6mTtoaWPXJJ` with the canonical Anime domain. The local production build and 53 existing automated tests passed. Signed-in checks verified saving the Glass Ferry artwork selection, the blank episode thumbnail, Paper Lagoon title artwork, subscriber sample artwork at desktop and phone widths, editor access denial for a subscriber, and supplier visibility of the exact attached delivery.
+
+The first live watch-route test exposed a pre-existing blank layout that discarded its child page. Restored episode page rendering after the existing subscriber guard. Private stream authorization is unchanged.

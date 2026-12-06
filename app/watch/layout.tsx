@@ -1,10 +1,9 @@
-import BlankWorkspace from "@/app/components/blank-workspace";
-import { requirePortal } from "@/lib/auth/authorization";
+import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
-import { accountLabels } from "@/lib/portal/config";
+import { requirePortal } from "@/lib/auth/authorization";
 
-export default async function Layout() {
+export default async function Layout({children}: {children: ReactNode}) {
   const { account } = await requirePortal();
   if (account.account_type !== "subscriber") redirect("/portal");
-  return <BlankWorkspace accountType={accountLabels[account.account_type] ?? account.account_type} />;
+  return children;
 }
