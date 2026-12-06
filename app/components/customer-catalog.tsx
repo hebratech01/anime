@@ -1,4 +1,5 @@
 import CustomerActivity from "./customer-activity";
+import SchoolSamples from "./school-samples";
 import { headers } from "next/headers";
 import SubscriberNav from "./subscriber-nav";
 import Form from "next/form";
@@ -34,6 +35,7 @@ export default async function CustomerCatalog({ id, displayName, query, page }: 
     <SubscriberNav current="watch"/>
     <header className="sr-top"><div><p className="sr-kicker">{departmentName}</p><h1>Watch</h1><p>{displayName}</p></div></header>
     {continued.length>0&&<section className="sr-card an-resume"><h2>Continue watching</h2><ul className="sr-list an-show-grid">{continued.map(r=><li key={r.id} className="sr-list-item"><Link prefetch={false} href={`/watch/${r.id}`}>{r.title} · S{r.season} E{r.episode}</Link></li>)}</ul></section>}
+    {current===1&&<SchoolSamples search={search}/>}
     <section className="sr-card" aria-labelledby="browse">
       <h2 id="browse">{catalogConfig.label}</h2>
       <Form action="/portal" className="sr-filter">
