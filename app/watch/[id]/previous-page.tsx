@@ -22,7 +22,7 @@ export default async function Episode({params}:{params:Promise<{id:string}>}) {
   const art = info && info.state !== "unavailable" ? await db?.rpc("anime_listing_presentation",{p_listings:[id]}) : null;
   const presentation: ListingPresentation | undefined = art?.error ? undefined : art?.data?.[id];
   return <main className="sr-shell sp-panel an-watch" data-dept="anime"><SubscriberNav current="watch"/>
-    <h1>{info?info.title:"Episode unavailable"}</h1>{info&&<p>Season {info.season} · Episode {info.episode}{presentation?.duration_seconds ? " · "+Math.ceil(presentation.duration_seconds/60)+" min" : ""}</p>}
+    <h1>{info?info.title:"Episode unavailable"}</h1>{info&&<p>Season {info.season} · Episode {info.episode}{presentation?.duration_seconds ? " · "+(presentation.duration_seconds<60?presentation.duration_seconds+" sec":Math.floor(presentation.duration_seconds/60)+" min "+presentation.duration_seconds%60+" sec") : ""}</p>}
     {presentation?.episode?.episode_title && <h2>{presentation.episode.episode_title}</h2>}
     {presentation?.episode?.synopsis && <p>{presentation.episode.synopsis}</p>}
     <AnimeArtwork asset={presentation?.episode?.thumbnail ?? presentation?.episode?.preview ?? presentation?.title?.hero} className="anime-artwork-card"/>
