@@ -25,7 +25,7 @@ export default async function ArtworkPage({searchParams}: {searchParams: Promise
   const {data, error} = await db.rpc("anime_artwork_admin", {p_item:item,p_season:season,p_episode:episode});
   const work = !error && data?.titles && Array.isArray(data.assets) ? data as Workspace : null;
   return <main className="commercial anime-artwork-editor">
-    <nav><Link href="/admin/rights">Rights</Link></nav>
+    <nav><Link href="/admin/rights">Rights</Link> · <Link href="/admin/rights/publication">Episode publication</Link></nav>
     <header><h1>Catalog artwork</h1></header>
     {q.status === "saved" && <p role="status">Saved.</p>}
     {q.status === "error" && <p role="alert">Could not save. Reload and check the selected assets.</p>}
