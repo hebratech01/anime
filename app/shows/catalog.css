@@ -108,3 +108,24 @@
 .ac-title .ac-line.short{height:1.1rem}
 .ac-catalog :is(button,select,input,a):focus-visible{outline:2px solid var(--sr-accent);outline-offset:3px}
 @media(max-width:600px){.ac-entry-links{flex-wrap:wrap}.ac-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr))}.ac-title{max-width:190px}}
+
+/* Single discovery view: progressive disclosure and one grid. */
+.ac-discovery-toolbar{display:flex;align-items:center;gap:.65rem;width:100%;max-width:56rem}
+.ac-discovery-toolbar .ac-search-row{flex:1;min-width:0;max-width:none}
+.ac-search .ac-filter-toggle{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;flex-shrink:0;white-space:nowrap;min-height:44px;cursor:pointer}
+.ac-filter-toggle[aria-expanded="true"]{border-color:var(--sr-accent);color:var(--sr-accent)}
+.ac-filter-count{font-size:.75rem;color:var(--sr-accent);font-variant-numeric:tabular-nums}
+.ac-advanced-filters{max-width:56rem}
+.ac-advanced-filters[hidden]{display:none}
+.ac-active-filters{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.ac-search .ac-chip{display:inline-flex;gap:.5rem;align-items:center;font-size:.82rem;min-height:44px;padding:.4rem .7rem;border-radius:7px;max-width:100%;overflow-wrap:anywhere}
+.ac-search .ac-reset{background:transparent;border:0;color:var(--sr-accent);text-decoration:underline;font-size:.82rem;min-height:44px;padding:.4rem .5rem}
+.ac-pending{color:var(--sr-muted);font-size:.82rem}
+.ac-catalog:has(.ac-search[data-pending="true"]) .ac-results{opacity:.55}
+.ac-results{margin-top:1rem}
+.ac-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,142px),1fr));gap:clamp(.7rem,1.7vw,1.25rem);align-items:start}
+.ac-grid .ac-title{width:100%;max-width:190px}
+.ac-body .ac-meta{font-size:.85rem;line-height:1.4}
+.ac-body h3{font-size:clamp(.96rem,1.45vw,1.05rem)}
+@media(max-width:600px){.ac-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr))}.ac-discovery-toolbar{gap:.45rem}.ac-search .ac-filter-toggle{padding:.5rem .6rem;font-size:.85rem}.ac-search .ac-filter-toggle svg{display:none}}
+@media(max-width:300px){.ac-grid{grid-template-columns:1fr}}
