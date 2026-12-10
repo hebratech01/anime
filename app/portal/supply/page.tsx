@@ -20,13 +20,13 @@ export default async function SupplierWorkPage({ searchParams }: { searchParams:
   if (!title || !profile) redirect("/portal");
 
   const params = await searchParams;
-  const later = params.view === "activity";
+  if(params.view==="activity") redirect(panel);
   const itemId = optionalId(params.item);
   const requestedInvite = optionalId(params.invitation);
   const page = integer(params.page, 100000) ?? 1;
   const requestedVersion = integer(params.version, 2147483647);
   const service = createAdminClient();
-  const result = !later && service ? await service.rpc("supplier_work_read", {
+  const result = service ? await service.rpc("supplier_work_read", {
     p_actor: user.id, p_item: itemId, p_version: requestedVersion, p_page: page,
   }) : null;
   const work: SupplyRead | null = result?.error ? null : result?.data ?? null;
@@ -40,12 +40,7 @@ export default async function SupplierWorkPage({ searchParams }: { searchParams:
   return (
     <main className="sr-shell sp-panel" data-dept={departmentId}>
       <SupplierPanelHeader current="supply" displayName={account.display_name} accountType={account.account_type} title={title} />
-      <nav className="sp-nav sp-subnav" aria-label={title + " sections"}>
-        <Link href={panel} aria-current={!later ? "page" : undefined}>{profile.primary}</Link>
-        <Link href={panel + "?view=activity"} aria-current={later ? "page" : undefined}>{profile.nextTab}</Link>
-      </nav>
-      {later ? <section className="sr-card"><h2>{profile.nextTab}</h2><p>{profile.pending}</p></section>
-        : !work ? <p className="sr-alert">Supplier work is temporarily unavailable.</p>
+      {!work ? <p className="sr-alert">Supplier work is temporarily unavailable.</p>
         : <>
           {notice ? <p role="status" className="sr-alert">{notice}</p> : null}
           {!work.hasApplication ? <section className="sr-card">

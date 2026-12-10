@@ -6,13 +6,12 @@ import { departmentId, departmentName } from "@/lib/portal/config";
 import { catalogConfig } from "@/lib/portal/customer-config";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-type Listing = { id: string; title: string; label: string; price?: number; available?: number };
+type Listing = { id: string; title: string; label: string };
 type Result = { items: Listing[]; access: { state: "active" | "inactive" | "unavailable"; endsAt?: string } | null };
 
-const pesos = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" });
 type Continue = { id:string; title:string; season:number; episode:number; position_seconds:number };
 
-export default async function CustomerCatalog({ id, displayName, query, page }: { id: string; displayName: string; query?: string; page?: string }) {
+export default async function CustomerCatalog({ id, query, page }: { id: string; displayName: string; query?: string; page?: string }) {
   const search = typeof query === "string" ? query.trim().slice(0,100) : "";
   const requested = typeof page === "string" && /^\d{1,6}$/.test(page) ? Number(page) : 1;
   const current = Math.max(1, Math.min(100000, requested));
@@ -31,7 +30,7 @@ export default async function CustomerCatalog({ id, displayName, query, page }: 
 
   return <main className="sr-shell sp-panel an-viewer" data-dept={departmentId}>
     <SubscriberNav current="watch"/>
-    <header className="sr-top"><div><p className="sr-kicker">{departmentName}</p><h1>Watch</h1><p>{displayName}</p></div></header>
+    <header className="sr-top"><div><p className="sr-kicker">{departmentName}</p><h1>Watch</h1></div></header>
     {continued.length>0&&<section className="sr-card"><h2>Continue watching</h2><ul className="sr-list">{continued.map(r=><li key={r.id} className="sr-list-item"><Link prefetch={false} href={`/watch/${r.id}`}>{r.title} · S{r.season} E{r.episode}</Link></li>)}</ul></section>}
     <section className="sr-card" aria-labelledby="browse">
       <h2 id="browse">{catalogConfig.label}</h2>
@@ -43,7 +42,7 @@ export default async function CustomerCatalog({ id, displayName, query, page }: 
       {!data ? <p className="sr-alert" role="status">{catalogConfig.error}</p>
         : !items.length ? <p role="status">{current > 1 ? "There are no more results." : search ? "No matching results." : catalogConfig.empty}</p> : null}
       <ul className="sr-list">{items.map(entry => <li key={entry.id} className="sr-list-item">
-        <div><strong><Link prefetch={false} href={`/watch/${entry.id}`}>{entry.title}</Link></strong><small>{entry.label}{entry.price !== undefined ? " · " + pesos.format(entry.price/100) : ""}</small></div>
+        <div><strong><Link prefetch={false} href={`/watch/${entry.id}`}>{entry.title}</Link></strong><small>{entry.label}</small></div>
       </li>)}</ul>
       <p className="sr-note">{catalogConfig.action}</p>
       {data && (current > 1 || canAdvance) ? <nav className="sr-pages" aria-label="Catalog pages">
