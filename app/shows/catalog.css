@@ -87,3 +87,24 @@
 .ac-title .ac-line.short{height:1.1rem;width:70%}
 @media(max-width:600px){.ac-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ac-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:.8rem}.ac-title{max-width:190px;width:100%}.ac-body h3{font-size:.94rem}.ac-summary{align-items:start;flex-direction:column}.ac-entry-links{gap:.5rem}.ac-catalog .sr-top a.ac-primary{min-height:44px}}
 @media(max-width:300px){.ac-grid,.ac-filter-grid{grid-template-columns:1fr}}
+
+/* UI-UX-005: each element supports discovery, not internal record exposition. */
+.ac-catalog .sr-top a.ac-brand{color:var(--sr-text);text-decoration:none;letter-spacing:-.04em}
+.ac-brand span{color:var(--sr-accent)}
+.sr-shell[data-dept="anime"].ac-catalog .sr-top h1{font-size:clamp(1.35rem,2.5vw,2rem);margin:0}
+.ac-catalog .sr-top{gap:.8rem}
+.ac-search-row{position:relative}
+.ac-search-row .ac-search-icon{position:absolute;left:.85rem;top:13px;color:var(--sr-muted);pointer-events:none}
+.ac-search-row input{padding-left:2.5rem}
+.ac-filter-feedback[hidden]{display:none}
+.ac-summary{margin:.6rem 0}
+.ac-summary:empty{display:none}
+.ac-demo-note{border:0;padding:0}
+.ac-summary .ac-context,.ac-summary .ac-demo-note{line-height:1.5}
+.ac-body{gap:.25rem;padding:.5rem .1rem 0}
+.ac-body h3{min-height:0;line-height:1.35;margin:0}
+.ac-body .ac-meta{min-height:0;margin:0}
+.ac-title .ac-line{height:1.35em}
+.ac-title .ac-line.short{height:1.1rem}
+.ac-catalog :is(button,select,input,a):focus-visible{outline:2px solid var(--sr-accent);outline-offset:3px}
+@media(max-width:600px){.ac-entry-links{flex-wrap:wrap}.ac-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr))}.ac-title{max-width:190px}}
