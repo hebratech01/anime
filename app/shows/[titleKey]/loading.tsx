@@ -10,6 +10,6 @@ export default function LoadingTitle(){
    <div className="ac-line ac-placeholder" aria-hidden="true"/>
    <div className="ac-detail-text-placeholder ac-placeholder" aria-hidden="true"/>
   </DetailHero>
-  <section className="ac-section"><h2>Seasons and episodes</h2><p className="ac-meta">Loading episode availability…</p></section>
+
  </CatalogShell>
 }

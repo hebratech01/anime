@@ -129,3 +129,6 @@
 .ac-body h3{font-size:clamp(.96rem,1.45vw,1.05rem)}
 @media(max-width:600px){.ac-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr))}.ac-discovery-toolbar{gap:.45rem}.ac-search .ac-filter-toggle{padding:.5rem .6rem;font-size:.85rem}.ac-search .ac-filter-toggle svg{display:none}}
 @media(max-width:300px){.ac-grid{grid-template-columns:1fr}}
+
+.ac-availability-note{color:var(--sr-muted);font-size:.85rem;line-height:1.5;margin:0}
+.ac-body .ac-meta[hidden]{display:none}

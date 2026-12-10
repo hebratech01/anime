@@ -40,19 +40,17 @@ export default async function TitleDetails({params,searchParams}:{params:Promise
  return <CatalogShell>
   <Link className="ac-detail-back" href={back}>← Back to catalog</Link>
   <DetailHero cover={<Cover path={poster} title={detail.title}/>}>
-   <p className="ac-context">{detail.demo?(detail.availability==="upcoming"?"Upcoming demo":"Demo preview"):"Published title"}</p>
+   {detail.demo&&<p className="ac-context">Fictional concept · Not available to watch</p>}
    <h2>{detail.title}</h2>
-   <p className="ac-meta">{count(detail.season_count,"season")} · {count(detail.episode_count,"episode")}{detail.demo?" (illustrative)":" listed"}</p>
-   <p className="ac-meta">{detail.season?detail.season+" "+detail.season_year:"Premiere date unverified"}{detail.premiere_on?" · "+(detail.availability==="upcoming"?"Premieres ":"Premiered ")+dates.format(new Date(detail.premiere_on+"T00:00:00Z")):""}</p>
+   {!detail.demo&&<p className="ac-meta">{count(detail.season_count,"season")} · {count(detail.episode_count,"episode")} listed</p>}
+   <p className="ac-meta">{detail.demo?(detail.premiere_on?"Proposed release: "+dates.format(new Date(detail.premiere_on+"T00:00:00Z")):"Release not scheduled"):(detail.season?detail.season+" "+detail.season_year:"Premiere date unverified")+(detail.premiere_on?" · "+(detail.availability==="upcoming"?"Premieres ":"Premiered ")+dates.format(new Date(detail.premiere_on+"T00:00:00Z")):"")}</p>
    {genre&&<p className="ac-meta">{genre}</p>}
    <p>{synopsis||"Synopsis not yet provided."}</p>
   </DetailHero>
-  <section className="ac-section" aria-labelledby="episodes-heading"><h2 id="episodes-heading">Seasons and episodes</h2>
-   {detail.demo?<div className="sr-card" role="status"><p>Playback is not available for fictional demo titles.</p></div>:<>
+  {!detail.demo&&<section className="ac-section" aria-labelledby="episodes-heading"><h2 id="episodes-heading">Seasons and episodes</h2>
     <nav className="ac-tabs" aria-label="Choose season">{seasons.map(s=><Link key={s} scroll={false} href={"/shows/"+encodeURIComponent(titleKey)+"?"+new URLSearchParams({...Object.fromEntries(context),episodeSeason:String(s)})+"#episodes-heading"} aria-current={chosen===s?"page":undefined}>Season {s}</Link>)}</nav>
     <ul className="ac-episode-list">{episodes.map(e=><li key={e.id} className="ac-episode-row"><div><strong>Episode {e.episode}{presentation[e.id]?.episode?.episode_title?" · "+presentation[e.id].episode!.episode_title:""}</strong>{typeof presentation[e.id]?.duration_seconds==="number"&&<p className="ac-meta">{Math.ceil(presentation[e.id].duration_seconds!/60)} min</p>}</div><Link prefetch={false} href={"/watch/"+e.id}>Watch episode <span aria-hidden="true">→</span></Link></li>)}</ul>
     <p className="ac-meta">Playback requires a subscriber account, active access and valid streaming rights in your region.</p>
-   </>}
-  </section>
+  </section>}
  </CatalogShell>;
 }
