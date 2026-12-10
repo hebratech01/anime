@@ -1,6 +1,7 @@
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {invitationTypes,isSupplier} from "@/lib/portal/config";
+import {episodeLogin,episodeReturn} from "@/lib/auth/episode-return";
 function assertConfigured() {
  if(!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) redirect("/login?error=configuration");
 }
@@ -13,11 +14,11 @@ export async function requireAdmin() {
  if(roleError || staff?.role!=="dept_admin") redirect("/login?error=unauthorized");
  return user;
 }
-export async function requirePortal() {
+export async function requirePortal(next?:string) {
  assertConfigured();
  const db=await createClient();
  const {data:{user},error}=await db.auth.getUser();
- if(error || !user?.email_confirmed_at) redirect("/login");
+ if(error || !user?.email_confirmed_at) redirect(episodeLogin(next));
  const {data:staff}=await db.from("staff_roles").select("role").eq("user_id",user.id).maybeSingle();
  if(staff?.role==="dept_admin") redirect("/admin");
  const {data:account,error:accountError}=await db.from("portal_accounts")
@@ -31,7 +32,7 @@ export async function requirePortal() {
  }
  return {user,account,db};
 }
-export async function redirectSignedIn() {
+export async function redirectSignedIn(next?:string|null) {
  if(!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) return;
  const db=await createClient();
  const {data:{user}}=await db.auth.getUser();
@@ -44,7 +45,7 @@ export async function redirectSignedIn() {
    const {data:relation}=await db.from("supplier_relationships").select("status").eq("user_id",user.id).maybeSingle();
    if(relation?.status!=="completed")redirect("/invitation");
   }
-  redirect("/portal");
+  redirect(account.account_type==="subscriber"?(episodeReturn(next)??"/portal"):"/portal");
  }
 }
 

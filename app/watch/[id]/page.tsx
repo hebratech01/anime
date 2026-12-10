@@ -8,9 +8,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 type EpisodeInfo={title:string;season:number;episode:number;state:"eligible"|"plan"|"region"|"unavailable";resume:number|null;next:string|null};
 export default async function Episode({params}:{params:Promise<{id:string}>}) {
-  const {user,account}=await requirePortal();
-  if(account.account_type!=="subscriber") redirect("/portal");
   const {id}=await params;
+  const {user,account}=await requirePortal("/watch/"+id);
+  if(account.account_type!=="subscriber") redirect("/portal");
   const db=createAdminClient();
   const country=process.env.VERCEL==="1"?(await headers()).get("x-vercel-ip-country"):null;
   const args={p_actor:user.id,p_listing:id,p_country:country};

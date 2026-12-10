@@ -27,14 +27,14 @@ export default async function Shows({searchParams}:{searchParams:Promise<{q?:str
   </nav>
   <p className="ac-context">{data?data.season+" "+data.year+" · Japanese broadcast season":"Explore anime by broadcast season"}</p>
   {items.some(t=>t.demo)&&<p className="ac-demo-note">Demo titles are fictional catalog previews and do not provide playback.</p>}
-  {!data?<div className="sr-card" role="alert">The catalog is temporarily unavailable. <Link className="sr-link" href={url(view,page)}>Try again</Link></div>:items.length===0?<div className="sr-card" role="status">{query?"No anime match your search.":view==="new"?"No releases for this broadcast season yet.":view==="upcoming"?"No upcoming titles to show.":"No titles are available to browse yet."} <Link className="sr-link" href="/shows">Browse all anime</Link></div>:groups.filter(g=>g.items.length>0).map(g=><section key={g.key} className="ac-section"><h2>{g.heading}</h2><CatalogGrid>{g.items.map(t=><article key={t.title_key} className="ac-title">
+  {!data?<div className="sr-card" role="alert">The catalog is temporarily unavailable. <Link className="sr-link" href={url(view,page)}>Try again</Link></div>:items.length===0?<div className="sr-card" role="status">{query?"No anime match your search.":view==="new"?"No releases for this broadcast season yet.":view==="upcoming"?"No upcoming titles to show.":"No titles are available to browse yet."} <Link className="sr-link" href="/shows">Browse all anime</Link></div>:groups.filter(g=>g.items.length>0).map(g=><section key={g.key} className="ac-section"><h2>{g.heading}</h2><CatalogGrid>{g.items.map(t=><Link key={t.title_key} className="ac-title ac-clickable" href={"/shows/"+encodeURIComponent(t.title_key)+"?"+new URLSearchParams({q:query,view,page:String(page)})}>
    <div className="ac-cover" aria-hidden="true"><span>ANIME</span><strong>{t.title}</strong></div>
    <div className="ac-body"><h3>{t.title}</h3>
     <p className="ac-meta">{count(t.season_count,"season")} · {count(t.episode_count,"episode")}</p>
     <p className="ac-meta">{t.season?t.season+" "+t.season_year:"Premiere date unverified"}</p>
     {t.premiere_on&&<p className="ac-meta">{t.availability==="upcoming"?"Premieres ":"Premiered "}{dates.format(new Date(t.premiere_on+"T00:00:00Z"))}</p>}
-    {t.demo?<span className="ac-tag">{t.availability==="upcoming"?"Upcoming demo":"Demo preview"}</span>:<Link className="sr-link" href="/login">Sign in to explore</Link>}
-   </div></article>)}</CatalogGrid></section>)}
+    <span className="ac-tag">{t.demo?(t.availability==="upcoming"?"Upcoming demo":"Demo preview"):"Published title"}</span><span className="ac-details-action">View details <span aria-hidden="true">→</span></span>
+   </div></Link>)}</CatalogGrid></section>)}
   {data&&(page>1||data.items.length>24)&&<nav className="sr-pages" aria-label="Catalog pages">{page>1&&<Link href={url(view,page-1)}>Previous</Link>}<span>Page {page}</span>{data.items.length>24&&page<100000&&<Link href={url(view,page+1)}>Next</Link>}</nav>}
  </CatalogShell>;
 }

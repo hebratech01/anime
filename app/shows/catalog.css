@@ -29,3 +29,23 @@
 @media(prefers-reduced-motion:reduce){.ac-placeholder{animation:none}}
 @media(max-width:480px){.ac-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.ac-cover{padding:.7rem}.ac-body{padding:.65rem}.ac-tabs a,.ac-tabs span{padding:.55rem .65rem;font-size:.8rem}}
 @media(max-width:300px){.ac-grid{grid-template-columns:1fr}}
+
+.ac-clickable{display:block;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
+.ac-clickable:hover,.ac-clickable:focus-visible{border-color:var(--sr-accent);box-shadow:0 0 0 2px var(--sr-accent)}
+.ac-clickable:focus-visible{outline:2px solid var(--sr-accent);outline-offset:3px}
+.ac-clickable:active{opacity:.85}
+.ac-details-action{color:var(--sr-accent);font-weight:650;font-size:.85rem;display:flex;justify-content:space-between}
+.ac-detail-back{display:inline-block;color:var(--sr-accent);text-decoration:underline;margin:0 0 1rem}
+.ac-detail-hero{display:grid;grid-template-columns:minmax(9rem,15rem) minmax(0,1fr);align-items:start;gap:clamp(1rem,3vw,2rem);padding:clamp(1rem,3vw,1.5rem);border:1px solid var(--sr-border);border-radius:10px;background:var(--sr-card)}
+.ac-detail-hero .ac-cover{border-radius:7px}
+.ac-detail-info{display:grid;gap:.65rem;overflow-wrap:anywhere}
+.ac-detail-info h2{font-size:clamp(1.6rem,3.7vw,2.5rem);font-weight:750;line-height:1.12}
+.ac-detail-info p{margin:0;white-space:pre-wrap}
+.ac-episode-list{list-style:none;padding:0;margin:1rem 0;display:grid;gap:.6rem}
+.ac-episode-row{display:flex;align-items:center;gap:.8rem;justify-content:space-between;padding:1rem;border:1px solid var(--sr-border);border-radius:8px;background:var(--sr-card)}
+.ac-episode-row a{flex:0 0 auto;color:var(--sr-accent);font-weight:700;min-height:44px;display:flex;align-items:center;gap:.4rem}
+.ac-episode-row strong{overflow-wrap:anywhere}
+.ac-detail-title-placeholder{height:2.5rem;width:85%}
+.ac-detail-text-placeholder{height:1rem;width:90%}
+@media(max-width:560px){.ac-detail-hero{grid-template-columns:1fr}.ac-detail-hero .ac-cover{width:min(48%,12rem)}.ac-episode-row{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.ac-clickable{transition:none}}
