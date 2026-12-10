@@ -1,22 +1,9 @@
-import Link from "next/link";
-
-export default function LoadingShows() {
-  return <main className="sr-shell sp-panel" data-dept="anime">
-    <header className="sr-top"><h1>Anime catalog</h1><Link className="sr-link" href="/login">Sign in to watch</Link></header>
-    <section className="sr-card" aria-label="Published offers">
-      <div className="sr-filter">
-        <label>Search<input type="search" disabled /></label>
-        <button type="button" disabled>Search</button>
-      </div>
-      <p className="sr-only" role="status">Loading anime catalog…</p>
-      <ul className="sr-list" aria-hidden="true">
-        {Array.from({length: 3}, (_, index) => <li className="sr-list-item" key={index}>
-          <div className="w-full max-w-sm motion-safe:animate-pulse">
-            <span className="block h-[1em] w-[72%] rounded bg-[var(--sr-soft)]" />
-            <span className="mt-[5px] block h-3 w-[46%] rounded bg-[var(--sr-soft)]" />
-          </div>
-        </li>)}
-      </ul>
-    </section>
-  </main>;
+import {CatalogShell,CatalogGrid} from "./structure";
+export default function LoadingShows(){
+ return <CatalogShell>
+  <div className="ac-search"><label htmlFor="loading-anime-search">Search anime</label><div className="ac-search-row"><input id="loading-anime-search" placeholder="Search by title…" disabled/><button disabled>Clear</button></div></div>
+  <div className="ac-tabs" aria-hidden="true"><span>All anime</span><span>New releases</span><span>Coming soon</span></div>
+  <p className="ac-context" role="status">Loading catalog…</p>
+  <section className="ac-section" aria-hidden="true"><div className="ac-heading-placeholder ac-placeholder"/><CatalogGrid>{Array.from({length:4},(_,i)=><div className="ac-title" key={i}><div className="ac-cover ac-placeholder"/><div className="ac-body"><div className="ac-placeholder ac-line"/><div className="ac-placeholder ac-line short"/><div className="ac-placeholder ac-line short"/><div className="ac-placeholder ac-line short"/><div className="ac-placeholder ac-line short"/></div></div>)}</CatalogGrid></section>
+ </CatalogShell>
 }

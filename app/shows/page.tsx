@@ -1,34 +1,40 @@
 import Link from "next/link";
-import Form from "next/form";
 import { createAdminClient } from "@/lib/supabase/admin";
+import CatalogSearch from "./search";
+import { CatalogShell, CatalogGrid } from "./structure";
 
-const currency = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" });
-type Offer = { title: string; label: string; price?: number };
+type Title = { title_key: string; title: string; premiere_on: string | null; season: string | null; season_year: number | null; season_count: number; episode_count: number; is_new: boolean; demo: boolean; availability: "listed" | "preview" | "upcoming" };
+type Catalog = { season: string; year: number; items: Title[] };
+const dates = new Intl.DateTimeFormat("en-PH",{ dateStyle:"medium",timeZone:"UTC" });
+const count = (n:number,word:string) => n + " " + word + (n===1?"":"s");
 
-export default async function PublicOffers({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
- const { q, page } = await searchParams;
- const query = typeof q === "string" ? q.trim().slice(0, 100) : "";
- const current = typeof page === "string" && /^\d{1,6}$/.test(page) ? Math.max(1, Math.min(100000, Number(page))) : 1;
- const result = await createAdminClient()?.rpc("department_public_offers", { p_query: query, p_page: current });
- const offers: Offer[] | null = !result?.error && Array.isArray(result?.data) ? result.data : null;
- const href = (n: number) => "/shows?" + new URLSearchParams({ q: query, page: String(n) });
- return <main className="sr-shell sp-panel" data-dept="anime">
-  <header className="sr-top"><h1>Anime catalog</h1><Link className="sr-link" href="/login">Sign in to watch</Link></header>
-  <section className="sr-card" aria-label="Published offers">
-   <Form action="/shows" className="sr-filter">
-    <label>Search<input name="q" type="search" defaultValue={query} maxLength={100}/></label>
-    <button type="submit">Search</button>
-    {query && <Link href="/shows">Clear search</Link>}
-   </Form>
-   {!offers ? <p role="status">The catalog is unavailable.</p> : offers.length === 0 ? <p role="status">{query ? "No results for this search." : "No shows are available to browse yet."}</p> :
-    <ul className="sr-list">{offers.slice(0, 24).map((offer, index) => <li className="sr-list-item" key={index}>
-     <div><strong>{offer.title}</strong><small>{offer.label}</small></div>
-     {offer.price !== undefined && <strong>{currency.format(offer.price / 100)}</strong>}
-    </li>)}</ul>}
-   {offers && (current > 1 || offers.length > 24) && <nav className="sr-pages" aria-label="Catalog pages">
-    {current > 1 && <Link href={href(current - 1)}>Previous</Link>}
-    {current < 100000 && offers.length > 24 && <Link href={href(current + 1)}>Next</Link>}
-   </nav>}
-  </section>
- </main>;
+export default async function Shows({searchParams}:{searchParams:Promise<{q?:string;page?:string;view?:string}>}) {
+ const params=await searchParams;
+ const query=typeof params.q==="string"?params.q.trim().slice(0,100):"";
+ const view=params.view==="new"||params.view==="upcoming"?params.view:"all";
+ const page=typeof params.page==="string"&&/^\d{1,6}$/.test(params.page)?Math.max(1,Math.min(100000,Number(params.page))):1;
+ const result=await createAdminClient()?.rpc("anime_public_seasonal_catalog",{p_query:query,p_page:page,p_view:view});
+ const data:Catalog|null=!result?.error&&Array.isArray(result?.data?.items)?result.data:null;
+ const items=data?.items.slice(0,24)??[];
+ const url=(nextView:string,n=1)=>"/shows?"+new URLSearchParams({q:query,view:nextView,page:String(n)});
+ const groups=[{key:"new",heading:data?"New releases · "+data.season+" "+data.year:"New releases",items:items.filter(t=>t.is_new)},
+ {key:"library",heading:"Browse the library",items:items.filter(t=>!t.is_new&&t.availability!=="upcoming")},
+ {key:"upcoming",heading:"Coming soon",items:items.filter(t=>t.availability==="upcoming")}];
+ return <CatalogShell>
+  <CatalogSearch query={query} view={view}/>
+  <nav className="ac-tabs" aria-label="Catalog filters">
+   {[["all","All anime"],["new","New releases"],["upcoming","Coming soon"]].map(([key,label])=><Link key={key} href={url(key)} aria-current={view===key?"page":undefined}>{label}</Link>)}
+  </nav>
+  <p className="ac-context">{data?data.season+" "+data.year+" · Japanese broadcast season":"Explore anime by broadcast season"}</p>
+  {items.some(t=>t.demo)&&<p className="ac-demo-note">Demo titles are fictional catalog previews and do not provide playback.</p>}
+  {!data?<div className="sr-card" role="alert">The catalog is temporarily unavailable. <Link className="sr-link" href={url(view,page)}>Try again</Link></div>:items.length===0?<div className="sr-card" role="status">{query?"No anime match your search.":view==="new"?"No releases for this broadcast season yet.":view==="upcoming"?"No upcoming titles to show.":"No titles are available to browse yet."} <Link className="sr-link" href="/shows">Browse all anime</Link></div>:groups.filter(g=>g.items.length>0).map(g=><section key={g.key} className="ac-section"><h2>{g.heading}</h2><CatalogGrid>{g.items.map(t=><article key={t.title_key} className="ac-title">
+   <div className="ac-cover" aria-hidden="true"><span>ANIME</span><strong>{t.title}</strong></div>
+   <div className="ac-body"><h3>{t.title}</h3>
+    <p className="ac-meta">{count(t.season_count,"season")} · {count(t.episode_count,"episode")}</p>
+    <p className="ac-meta">{t.season?t.season+" "+t.season_year:"Premiere date unverified"}</p>
+    {t.premiere_on&&<p className="ac-meta">{t.availability==="upcoming"?"Premieres ":"Premiered "}{dates.format(new Date(t.premiere_on+"T00:00:00Z"))}</p>}
+    {t.demo?<span className="ac-tag">{t.availability==="upcoming"?"Upcoming demo":"Demo preview"}</span>:<Link className="sr-link" href="/login">Sign in to explore</Link>}
+   </div></article>)}</CatalogGrid></section>)}
+  {data&&(page>1||data.items.length>24)&&<nav className="sr-pages" aria-label="Catalog pages">{page>1&&<Link href={url(view,page-1)}>Previous</Link>}<span>Page {page}</span>{data.items.length>24&&page<100000&&<Link href={url(view,page+1)}>Next</Link>}</nav>}
+ </CatalogShell>;
 }
