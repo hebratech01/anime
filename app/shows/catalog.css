@@ -49,3 +49,41 @@
 .ac-detail-text-placeholder{height:1rem;width:90%}
 @media(max-width:560px){.ac-detail-hero{grid-template-columns:1fr}.ac-detail-hero .ac-cover{width:min(48%,12rem)}.ac-episode-row{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.ac-clickable{transition:none}}
+
+/* Discovery v2: compact cards, bounded tracks, stable filter controls. */
+.ac-catalog.sr-shell{max-width:1440px;width:100%;padding-inline:clamp(1rem,4vw,3.5rem)}
+.sr-shell[data-dept="anime"].ac-catalog .sr-top{padding:.5rem 0 1rem;margin-bottom:1rem}
+.sr-shell[data-dept="anime"].ac-catalog .sr-top h1{font-size:clamp(1.7rem,3vw,2.65rem);margin:.35rem 0 0}
+.ac-catalog .sr-top a.ac-primary{display:inline-flex;align-items:center;justify-content:center;color:#21160e;background:var(--sr-accent);text-decoration:none;border-color:var(--sr-accent)}
+.ac-catalog .sr-top a.ac-primary:hover{background:#ffd0b7;color:#21160e}
+.ac-search{gap:.85rem;margin:.7rem 0 .25rem}
+.ac-search-row{max-width:42rem;width:100%}
+.ac-search-row input{width:100%;min-width:0}
+.ac-tabs button,.ac-tabs span{background:transparent;color:var(--sr-text);border:1px solid var(--sr-border);padding:.55rem .85rem;font-weight:650;min-height:44px;border-radius:7px}
+.ac-tabs button[aria-pressed="true"]{background:var(--sr-accent);color:#21160e;border-color:var(--sr-accent)}
+.ac-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;max-width:56rem}
+.ac-filter-grid label,.ac-filter-placeholder{display:grid;gap:.35rem;font-size:.8rem;min-width:0;color:var(--sr-muted)}
+.ac-filter-grid select,.ac-filter-placeholder>div{width:100%;min-width:0;min-height:44px;border:1px solid var(--sr-border);border-radius:7px;padding:.55rem .65rem;background:var(--sr-card);color:var(--sr-text);font-size:.9rem}
+.ac-filter-feedback{min-height:1.6rem;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--sr-muted)}
+.ac-filter-feedback .ac-reset{min-height:32px;padding:.25rem 0;border:0;background:transparent;color:var(--sr-accent);text-decoration:underline}
+.ac-summary{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+.ac-demo-note{margin:0;padding-left:.65rem}
+.ac-section{margin:1.4rem 0 1.75rem}
+.ac-grid{grid-template-columns:repeat(auto-fill,minmax(132px,190px));gap:clamp(.65rem,1.5vw,1.1rem);justify-content:start;align-items:start}
+.ac-title{border:0;background:transparent;overflow:visible;min-width:0;border-radius:8px}
+.ac-title.ac-clickable:hover,.ac-title.ac-clickable:focus-visible{box-shadow:none}
+.ac-title.ac-clickable:hover h3,.ac-title.ac-clickable:focus-visible h3{color:var(--sr-accent)}
+.ac-title.ac-clickable:hover .ac-cover{outline:2px solid var(--sr-accent);outline-offset:2px}
+.ac-cover{position:relative;aspect-ratio:2/3;overflow:hidden;border-radius:8px;display:block;padding:0;background:var(--sr-soft)}
+.ac-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.ac-cover-fallback{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;color:var(--sr-muted);padding:.75rem;text-align:center}
+.ac-cover-fallback span{letter-spacing:0;font-size:.75rem}
+.ac-body{padding:.65rem .12rem 0;gap:.25rem;position:relative}
+.ac-body h3{font-size:clamp(.92rem,1.5vw,1.05rem);line-height:1.35;min-height:2.7em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ac-body .ac-meta{font-size:.8rem;line-height:1.4;min-height:1.4em}
+.ac-body .ac-tag{font-size:.7rem;color:var(--sr-muted)}
+.ac-cover.ac-placeholder{border-radius:8px}
+.ac-title .ac-line{height:2.7em;width:95%;font-size:1rem}
+.ac-title .ac-line.short{height:1.1rem;width:70%}
+@media(max-width:600px){.ac-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ac-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:.8rem}.ac-title{max-width:190px;width:100%}.ac-body h3{font-size:.94rem}.ac-summary{align-items:start;flex-direction:column}.ac-entry-links{gap:.5rem}.ac-catalog .sr-top a.ac-primary{min-height:44px}}
+@media(max-width:300px){.ac-grid,.ac-filter-grid{grid-template-columns:1fr}}
